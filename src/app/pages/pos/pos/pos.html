@@ -1,0 +1,59 @@
+<main class="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-3 p-3 sm:p-5 lg:h-[calc(100vh-4rem)] lg:overflow-hidden">
+  <div class="flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 lg:hidden">
+    <button type="button" [class]="tabClass(catalogOn())" (click)="pos.showCatalog()">
+      {{ copy.mobileTabCatalog }} ({{ pos.resultCount() }})
+    </button>
+    <button type="button" [class]="tabClass(cartOn())" (click)="pos.showCart()">
+      {{ copy.mobileTabCart }} ({{ pos.summary().unitCount }}) · {{ pos.summary().finalLabel }}
+    </button>
+  </div>
+
+  <div class="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.55fr)_420px] xl:grid-cols-[minmax(0,1.65fr)_450px]">
+    <app-catalog
+      [class]="catalogPane()"
+      [rows]="pos.rows()"
+      [query]="pos.searchQuery()"
+      [searching]="pos.searching()"
+      [filter]="pos.activeFilter()"
+      [count]="pos.resultCount()"
+      [highlighted]="pos.highlightedIndex()"
+      (queryChange)="pos.setSearch($event)"
+      (cleared)="clearSearch()"
+      (filterChange)="applyFilter($event)"
+      (reset)="resetCatalog()"
+      (picked)="pos.pickProduct($event)"
+      (submitted)="pos.submitSearch()"
+    />
+    <app-cart
+      [class]="cartPane()"
+      [lines]="pos.lines()"
+      [summary]="pos.summary()"
+      (clearRequested)="pos.askToClear()"
+      (removed)="pos.removeLine($event)"
+      (increased)="pos.increaseQuantity($event)"
+      (decreased)="pos.decreaseQuantity($event)"
+      (quantityChange)="pos.setQuantity($event.id, $event.value)"
+      (discountChange)="pos.setItemDiscount($event.id, $event.value)"
+      (invoiceDiscountChange)="pos.setInvoiceDiscount($event)"
+      (checkout)="openCheckout()"
+    />
+  </div>
+</main>
+
+<app-sale-modals
+  [batch]="pos.batchDialog()"
+  [clearOpen]="pos.clearOpen()"
+  [quote]="pos.quote()"
+  [sale]="pos.completed()"
+  [showReceipt]="pos.showReceipt()"
+  (closed)="closeDialog()"
+  (batchChosen)="pos.selectBatch($event.productId, $event.batchId)"
+  (clearConfirmed)="confirmClear()"
+  (cashChange)="pos.setCash($event)"
+  (exactCash)="pos.setExactCash()"
+  (quickCash)="pos.setCash($event.toFixed(2))"
+  (submitted)="pos.completeSale()"
+  (printed)="printReceipt()"
+  (restarted)="pos.startNewSale()"
+  (receiptToggled)="pos.toggleReceipt()"
+/>

@@ -1,0 +1,121 @@
+<div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+  <section class="rounded-xl border border-slate-200 bg-white p-4">
+    <h3 class="text-sm font-bold text-slate-900">{{ copy.adjTitle }}</h3>
+    <div class="mt-4 space-y-3 text-xs">
+      <label class="block">
+        <span class="mb-1 block font-semibold text-slate-600">{{ copy.adjProduct }}</span>
+        <select class="h-10 w-full rounded-lg border border-slate-300 px-3" [value]="form().productId" (change)="formChange.emit({ productId: typed($event) })">
+          @for (choice of products(); track choice.value) {
+            <option [value]="choice.value">{{ choice.label }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="block">
+        <span class="mb-1 block font-semibold text-slate-600">{{ copy.adjBatch }}</span>
+        <select class="h-10 w-full rounded-lg border border-slate-300 px-3" [value]="form().batchId" (change)="formChange.emit({ batchId: typed($event) })">
+          @for (choice of batches(); track choice.value) {
+            <option [value]="choice.value">{{ choice.label }}</option>
+          }
+        </select>
+      </label>
+
+      <div class="grid grid-cols-2 gap-2">
+        <label class="block">
+          <span class="mb-1 block font-semibold text-slate-600">{{ copy.adjType }}</span>
+          <select class="h-10 w-full rounded-lg border border-slate-300 px-3" [value]="form().type" (change)="setType($event)">
+            <option value="increase">{{ copy.adjIncrease }}</option>
+            <option value="decrease">{{ copy.adjDecrease }}</option>
+          </select>
+        </label>
+        <label class="block">
+          <span class="mb-1 block font-semibold text-slate-600">{{ copy.adjQty }}</span>
+          <input type="number" min="1" [value]="form().qty" class="h-10 w-full rounded-lg border border-slate-300 px-3 font-mono" (input)="formChange.emit({ qty: typed($event) })" />
+        </label>
+      </div>
+
+      <label class="block">
+        <span class="mb-1 block font-semibold text-slate-600">{{ copy.adjReason }}</span>
+        <select class="h-10 w-full rounded-lg border border-slate-300 px-3" [value]="form().reason" (change)="setReason($event)">
+          @for (choice of reasons; track choice.value) {
+            <option [value]="choice.value">{{ choice.label }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="block">
+        <span class="mb-1 block font-semibold text-slate-600">{{ copy.adjNotes }}</span>
+        <textarea rows="3" [value]="form().notes" class="w-full rounded-lg border border-slate-300 px-3 py-2" (input)="formChange.emit({ notes: typed($event) })"></textarea>
+      </label>
+
+      <div class="rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-[11px] text-slate-500">{{ copy.adjCurrent }}</div>
+            <div class="font-mono text-base font-bold text-slate-900 tabular-nums">{{ preview().currentQty }}</div>
+          </div>
+          <div class="text-slate-400">→</div>
+          <div>
+            <div class="text-[11px] text-slate-500">{{ copy.adjNew }}</div>
+            <div class="font-mono text-base font-bold tabular-nums" [class]="preview().negative ? 'text-red-700' : preview().valid ? 'text-teal-800' : 'text-slate-700'">
+              {{ preview().newQty }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="h-10 w-full rounded-lg text-xs font-semibold transition-colors"
+        [class]="canSubmit() ? 'cursor-pointer bg-teal-700 text-white hover:bg-teal-800' : 'cursor-not-allowed bg-slate-200 text-slate-400'"
+        [disabled]="!canSubmit()"
+        (click)="submitted.emit()"
+      >
+        {{ copy.adjSubmit }}
+      </button>
+    </div>
+  </section>
+
+  <section class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <div class="border-b border-slate-200 px-4 py-3">
+      <h3 class="text-sm font-bold text-slate-900">{{ copy.adjHistory }}</h3>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-start text-xs">
+        <thead class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600">
+          <tr>
+            <th class="px-3.5 py-2.5 text-start">{{ copy.colDate }}</th>
+            <th class="px-3.5 py-2.5 text-start">{{ copy.colProduct }}</th>
+            <th class="px-3.5 py-2.5 text-start">{{ copy.batchNumber }}</th>
+            <th class="px-3.5 py-2.5 text-end">{{ copy.adjQty }}</th>
+            <th class="px-3.5 py-2.5 text-start">{{ copy.adjReason }}</th>
+            <th class="px-3.5 py-2.5 text-start">{{ copy.colStatus }}</th>
+            <th class="px-3.5 py-2.5 text-end">{{ copy.colAction }}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          @for (row of rows(); track row.id) {
+            <tr class="hover:bg-slate-50">
+              <td class="px-3.5 py-2.5 font-mono text-[11px] text-slate-600">{{ row.dateLabel }}</td>
+              <td class="px-3.5 py-2.5">
+                <div class="font-semibold text-slate-900">{{ row.productName }}</div>
+                <div class="text-[10px] text-slate-500">{{ row.rangeLabel }}</div>
+              </td>
+              <td class="px-3.5 py-2.5 font-mono text-slate-700">{{ row.batchNumber }}</td>
+              <td class="px-3.5 py-2.5 text-end font-mono font-bold tabular-nums" [class]="row.qtyTone">{{ row.qtyLabel }}</td>
+              <td class="px-3.5 py-2.5 text-slate-700">{{ row.reasonLabel }}</td>
+              <td class="px-3.5 py-2.5 font-semibold" [class]="row.statusTone">{{ row.statusLabel }}</td>
+              <td class="px-3.5 py-2.5 text-end">
+                @if (row.canApprove) {
+                  <button type="button" class="cursor-pointer rounded-lg bg-teal-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-teal-800" (click)="approved.emit(row.id)">
+                    {{ copy.adjApprove }}
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

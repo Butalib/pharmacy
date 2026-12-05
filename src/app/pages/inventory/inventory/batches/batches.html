@@ -1,0 +1,98 @@
+<div class="space-y-4">
+  <div class="rounded-xl border border-slate-200 bg-white p-4">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-wrap items-center gap-3">
+        <label class="text-xs font-semibold text-slate-600">{{ copy.colProduct }}:</label>
+        <select
+          class="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-900"
+          [value]="summary()?.productId || ''"
+          (change)="productChange.emit(typed($event))"
+        >
+          @for (product of products(); track product.id) {
+            <option [value]="product.id">{{ product.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
+        @for (choice of statuses; track choice.value) {
+          <button type="button" [class]="chipClass(choice.value)" (click)="statusChange.emit(choice.value)">
+            {{ choice.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (summary(); as info) {
+      <div class="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 text-xs sm:grid-cols-4 lg:grid-cols-7">
+        <div>
+          <div class="text-[11px] text-slate-500">{{ copy.colProduct }}</div>
+          <div class="mt-0.5 font-bold text-slate-900">{{ info.name }}</div>
+        </div>
+        <div>
+          <div class="text-[11px] text-slate-500">{{ copy.colIngredient }}</div>
+          <div class="mt-0.5 font-medium text-slate-800">{{ info.ingredient }}</div>
+        </div>
+        <div>
+          <div class="text-[11px] text-slate-500">{{ copy.colStrength }} / {{ copy.colDosageForm }}</div>
+          <div class="mt-0.5 font-medium text-slate-800">{{ info.strengthForm }}</div>
+        </div>
+        <div>
+          <div class="text-[11px] text-slate-500">{{ copy.colBarcode }}</div>
+          <div class="mt-0.5 font-mono font-semibold text-slate-800 tabular-nums">{{ info.barcode }}</div>
+        </div>
+        <div>
+          <div class="text-[11px] text-slate-500">{{ copy.colTotalQty }}</div>
+          <div class="mt-0.5 font-mono font-bold text-teal-800 tabular-nums">
+            {{ info.sellable }} <span class="font-sans text-[11px] font-normal text-slate-500">({{ info.physical }} total)</span>
+          </div>
+        </div>
+        <div>
+          <div class="text-[11px] text-slate-500">{{ copy.colReorder }}</div>
+          <div class="mt-0.5 font-mono font-semibold text-slate-800 tabular-nums">{{ info.reorder }}</div>
+        </div>
+        <div>
+          <div class="text-[11px] text-slate-500">{{ copy.colStockStatus }}</div>
+          <div class="mt-0.5 font-semibold" [class]="info.statusTone">{{ info.statusLabel }}</div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+    @if (rows().length === 0) {
+      <div class="px-6 py-12 text-center text-xs text-slate-500">{{ copy.noResultsTitle }}</div>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-start text-xs">
+          <thead class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600">
+            <tr>
+              <th class="px-4 py-3 text-start">{{ copy.batchNumber }}</th>
+              <th class="px-4 py-3 text-start">{{ copy.batchSupplier }}</th>
+              <th class="px-4 py-3 text-start">{{ copy.batchPurchaseDate }}</th>
+              <th class="px-4 py-3 text-start">{{ copy.batchExpiry }}</th>
+              <th class="px-4 py-3 text-end">{{ copy.batchInitial }}</th>
+              <th class="px-4 py-3 text-end">{{ copy.batchRemaining }}</th>
+              <th class="px-4 py-3 text-end">{{ copy.batchCost }}</th>
+              <th class="px-4 py-3 text-start">{{ copy.colStatus }}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (row of rows(); track row.id) {
+              <tr [class]="row.rowTone || 'hover:bg-slate-50'">
+                <td class="px-4 py-3 font-mono font-bold text-slate-900">{{ row.batchNumber }}</td>
+                <td class="px-4 py-3 text-slate-700">{{ row.supplier }}</td>
+                <td class="px-4 py-3 font-mono text-slate-600 tabular-nums">{{ row.purchaseDate }}</td>
+                <td class="px-4 py-3 font-mono font-semibold tabular-nums" [class]="row.expiryTone">{{ row.expiryDate }}</td>
+                <td class="px-4 py-3 text-end font-mono tabular-nums text-slate-600">{{ row.initialQty }}</td>
+                <td class="px-4 py-3 text-end font-mono font-bold tabular-nums text-slate-900">{{ row.availableQty }}</td>
+                <td class="px-4 py-3 text-end font-mono tabular-nums">{{ row.costLabel }}</td>
+                <td class="px-4 py-3"><span [class]="row.statusTone">{{ row.statusLabel }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

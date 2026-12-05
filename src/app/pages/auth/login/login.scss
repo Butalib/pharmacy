@@ -1,0 +1,459 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  color: #0f172a;
+  background: #f8fafc;
+  font-family: "Plus Jakarta Sans", "Cairo", "Segoe UI", sans-serif;
+}
+
+.gate {
+  box-sizing: border-box;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2rem 1rem;
+}
+
+.gate *,
+.gate *::before,
+.gate *::after {
+  box-sizing: border-box;
+}
+
+.gate h1,
+.gate p {
+  margin: 0;
+}
+
+.gate button,
+.gate input {
+  font: inherit;
+}
+
+.gate[dir='rtl'] {
+  font-family: "Cairo", "Plus Jakarta Sans", "Segoe UI", sans-serif;
+}
+
+.gate__bar,
+.gate__main,
+.gate__footer {
+  width: 100%;
+  max-width: 28rem;
+  margin-inline: auto;
+}
+
+.gate__bar,
+.gate__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.gate__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.gate__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.5rem;
+  background: #0f766e;
+  color: #fff;
+  font-size: 1.25rem;
+}
+
+.gate__name {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.gate__lang,
+.gate__retry,
+.gate__fill,
+.gate__reveal,
+.gate__demo-toggle,
+.gate__submit {
+  cursor: pointer;
+}
+
+.gate__lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #334155;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.gate__lang:hover,
+.gate__reveal:hover,
+.gate__demo-toggle:hover,
+.gate__fill:hover {
+  background: #f8fafc;
+}
+
+.gate__main {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-block: 2rem;
+}
+
+.gate__card,
+.gate__demo {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.gate__card {
+  padding: 1.5rem;
+}
+
+.gate__intro h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.gate__intro p,
+.gate__note,
+.gate__footer,
+.gate__error,
+.gate__alert,
+.gate__demo {
+  font-size: 0.75rem;
+}
+
+.gate__intro p {
+  margin-top: 0.375rem;
+  line-height: 1.6;
+  color: #475569;
+}
+
+.gate__alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid #fecaca;
+  border-radius: 0.5rem;
+  background: #fef2f2;
+  color: #991b1b;
+  font-weight: 500;
+}
+
+.gate__main > .gate__alert {
+  margin-top: 0;
+  align-items: flex-start;
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+}
+
+.gate__alert[data-tone='warning'] {
+  border-color: #fcd34d;
+  background: #fffbeb;
+  color: #78350f;
+}
+
+.gate__alert[data-tone='success'] {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+  color: #065f46;
+  font-weight: 600;
+}
+
+.gate__alert-copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.gate svg {
+  width: 1em;
+  height: 1em;
+  flex: 0 0 auto;
+}
+
+.gate__alert-copy svg {
+  margin-top: 0.125rem;
+  font-size: 1rem;
+}
+
+.gate__spin {
+  animation: gate-spin 0.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate__spin {
+    animation: none;
+  }
+}
+
+@keyframes gate-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.gate__retry,
+.gate__fill {
+  flex: 0 0 auto;
+  border: 1px solid #fca5a5;
+  border-radius: 0.375rem;
+  background: #fff;
+  color: #991b1b;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.gate__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.gate__field label,
+.gate__remember {
+  color: #334155;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.gate__field label {
+  display: block;
+  margin-bottom: 0.375rem;
+}
+
+.gate__control {
+  position: relative;
+}
+
+.gate__field-icon,
+.gate__reveal {
+  position: absolute;
+  top: 50%;
+  display: inline-flex;
+  color: #94a3b8;
+  font-size: 1rem;
+  transform: translateY(-50%);
+}
+
+.gate__field-icon {
+  inset-inline-start: 0.75rem;
+  pointer-events: none;
+}
+
+.gate__reveal {
+  inset-inline-end: 0.375rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: #64748b;
+}
+
+.gate__control input {
+  width: 100%;
+  height: 2.5rem;
+  padding-block: 0;
+  padding-inline: 2.25rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #0f172a;
+  font-size: 0.875rem;
+}
+
+.gate__control input[type='password'],
+.gate__control input[name='login-password'] {
+  padding-inline-end: 2.5rem;
+}
+
+#login-password {
+  padding-inline-end: 2.5rem;
+}
+
+.gate__control input::placeholder {
+  color: #94a3b8;
+}
+
+.gate__control input:focus {
+  outline: none;
+  border-color: #0f766e;
+  box-shadow: 0 0 0 2px rgb(15 118 110 / 20%);
+}
+
+.gate__input--invalid {
+  border-color: #ef4444;
+}
+
+.gate__control input:disabled {
+  background: #f8fafc;
+}
+
+.gate__error {
+  margin-top: 0.25rem;
+  color: #dc2626;
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+.gate__remember {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 400;
+  cursor: pointer;
+  user-select: none;
+}
+
+.gate__remember input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: #0f766e;
+}
+
+.gate__submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #0f766e;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.gate__submit:hover {
+  background: #115e59;
+}
+
+.gate__submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.gate__note {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #f1f5f9;
+  color: #64748b;
+  text-align: center;
+  font-size: 0.6875rem;
+}
+
+.gate__demo-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.625rem 1rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: #334155;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.gate__demo-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #0f766e;
+}
+
+.gate__demo-title span {
+  color: #334155;
+}
+
+.gate__chevron--open {
+  transform: rotate(180deg);
+}
+
+.gate__demo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem 1rem;
+  border-top: 1px solid #f1f5f9;
+}
+
+.gate__demo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #f1f5f9;
+  border-radius: 0.5rem;
+  background: #f8fafc;
+}
+
+.gate__demo-name {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.gate__demo-secret {
+  margin-top: 0.125rem;
+  color: #475569;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+}
+
+.gate__fill {
+  border-color: #e2e8f0;
+  color: #115e59;
+}
+
+.gate__fill:hover {
+  background: #f0fdfa;
+}
+
+.gate__footer {
+  color: #64748b;
+  font-size: 0.6875rem;
+}
+
+.gate__version {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.gate button:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 2px;
+}
+
+@media (min-width: 40rem) {
+  .gate__card {
+    padding: 1.75rem;
+  }
+}

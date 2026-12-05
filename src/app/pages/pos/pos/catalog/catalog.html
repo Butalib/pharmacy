@@ -1,0 +1,184 @@
+<section aria-label="Product Search and Medication Catalog" class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
+  <div class="border-b border-slate-200 p-4">
+    <div class="relative">
+      <span class="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400" [innerHTML]="'search' | posIcon: 'h-4 w-4'"></span>
+      <input
+        id="pos-product-search-input"
+        type="text"
+        [value]="query()"
+        [attr.placeholder]="copy.searchPlaceholder"
+        [attr.aria-label]="copy.searchPlaceholder"
+        class="h-11 w-full rounded-lg border border-slate-300 bg-white ps-10 pe-24 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
+        (input)="queryChange.emit(typed($event))"
+        (keydown.enter)="submit($event)"
+      />
+      <div class="absolute end-2 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
+        <span class="text-teal-700" [class.hidden]="!searching()" [innerHTML]="'loader' | posIcon: 'h-4 w-4 animate-spin'"></span>
+        <button
+          type="button"
+          [attr.aria-label]="copy.clearSearch"
+          class="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors cursor-pointer"
+          [class.hidden]="!query()"
+          (click)="cleared.emit()"
+        >
+          <span [innerHTML]="'x' | posIcon: 'h-4 w-4'"></span>
+        </button>
+        <span class="hidden items-center gap-1 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-500 sm:inline-flex">
+          <span class="text-teal-700" [innerHTML]="'barcode' | posIcon: 'h-3 w-3'"></span>
+          Ctrl+K
+        </span>
+      </div>
+    </div>
+
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
+        @for (choice of filters; track choice.id) {
+          <button
+            type="button"
+            [class]="filterClass(choice.id)"
+            (click)="filterChange.emit(choice.id)"
+          >
+            {{ choice.label }}
+          </button>
+        }
+      </div>
+      <div class="hidden items-center gap-2 text-[11px] text-slate-500 lg:flex">
+        <span class="text-teal-700" [innerHTML]="'barcode' | posIcon: 'h-3.5 w-3.5'"></span>
+        <span>{{ copy.scannerReady }}</span>
+        <span aria-hidden="true">·</span>
+        <span class="font-mono tabular-nums">{{ count() }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="min-h-0 flex-1 overflow-auto">
+    @if (rows().length === 0) {
+      <div class="flex h-full min-h-[320px] flex-col items-center justify-center px-6 py-12 text-center">
+        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400" [innerHTML]="'packageX' | posIcon: 'h-6 w-6'"></div>
+        <h3 class="mt-4 text-sm font-bold text-slate-900">{{ copy.noSearchResultsTitle }}</h3>
+        <p class="mt-1 max-w-sm text-xs leading-relaxed text-slate-500">{{ copy.noSearchResultsDesc }}</p>
+        <button type="button" class="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50" (click)="reset.emit()">
+          <span [innerHTML]="'rotateCcw' | posIcon: 'h-3.5 w-3.5'"></span>
+          <span>{{ copy.resetFilters }}</span>
+        </button>
+      </div>
+    } @else {
+      <table class="w-full border-collapse text-start">
+        <thead class="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600">
+          <tr>
+            <th class="whitespace-nowrap px-3.5 py-2.5 text-start">{{ copy.colProductName }}</th>
+            <th class="hidden whitespace-nowrap px-3 py-2.5 text-start xl:table-cell">{{ copy.colIngredient }}</th>
+            <th class="whitespace-nowrap px-3 py-2.5 text-start">{{ copy.colStrength }}</th>
+            <th class="hidden whitespace-nowrap px-3 py-2.5 text-start md:table-cell">{{ copy.colDosageForm }}</th>
+            <th class="hidden whitespace-nowrap px-3 py-2.5 text-start lg:table-cell">{{ copy.colBarcode }}</th>
+            <th class="whitespace-nowrap px-3 py-2.5 text-end">{{ copy.colPrice }}</th>
+            <th class="whitespace-nowrap px-3 py-2.5 text-end">{{ copy.colStock }}</th>
+            <th class="whitespace-nowrap px-3.5 py-2.5 text-end">{{ copy.colAction }}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-xs">
+          @for (row of rows(); track row.id) {
+            <tr
+              [class]="rowClass(row)"
+              [attr.data-catalog-row]="row.index"
+              (click)="picked.emit(row.id)"
+            >
+              <td class="px-3.5 py-2.5 align-middle">
+                <div class="font-semibold text-slate-900">
+                  @for (part of row.name; track $index) {
+                    @if (part.match) {
+                      <mark class="rounded bg-amber-200/75 px-0.5 font-semibold text-slate-950">{{ part.text }}</mark>
+                    } @else {
+                      {{ part.text }}
+                    }
+                  }
+                </div>
+                <div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                  <span class="font-mono">
+                    @for (part of row.code; track $index) {
+                      @if (part.match) {
+                        <mark class="rounded bg-amber-200/75 px-0.5 font-semibold text-slate-950">{{ part.text }}</mark>
+                      } @else {
+                        {{ part.text }}
+                      }
+                    }
+                  </span>
+                  <span class="xl:hidden" aria-hidden="true">·</span>
+                  <span class="max-w-[160px] truncate xl:hidden">
+                    @for (part of row.ingredient; track $index) {
+                      @if (part.match) {
+                        <mark class="rounded bg-amber-200/75 px-0.5 font-semibold text-slate-950">{{ part.text }}</mark>
+                      } @else {
+                        {{ part.text }}
+                      }
+                    }
+                  </span>
+                  @if (row.batchCount > 1) {
+                    <span aria-hidden="true">·</span>
+                    <span>{{ row.batchCount }} {{ copy.batchesCount }}</span>
+                  }
+                </div>
+              </td>
+              <td class="hidden px-3 py-2.5 align-middle text-slate-600 xl:table-cell">
+                @for (part of row.ingredient; track $index) {
+                  @if (part.match) {
+                    <mark class="rounded bg-amber-200/75 px-0.5 font-semibold text-slate-950">{{ part.text }}</mark>
+                  } @else {
+                    {{ part.text }}
+                  }
+                }
+              </td>
+              <td class="whitespace-nowrap px-3 py-2.5 align-middle font-mono text-slate-700">{{ row.strength }}</td>
+              <td class="hidden whitespace-nowrap px-3 py-2.5 align-middle text-slate-600 md:table-cell">{{ row.form }}</td>
+              <td class="hidden whitespace-nowrap px-3 py-2.5 align-middle font-mono text-[11px] text-slate-500 tabular-nums lg:table-cell">
+                @for (part of row.barcode; track $index) {
+                  @if (part.match) {
+                    <mark class="rounded bg-amber-200/75 px-0.5 font-semibold text-slate-950">{{ part.text }}</mark>
+                  } @else {
+                    {{ part.text }}
+                  }
+                }
+              </td>
+              <td class="whitespace-nowrap px-3 py-2.5 align-middle text-end font-mono font-semibold text-slate-900 tabular-nums">{{ row.priceLabel }}</td>
+              <td class="whitespace-nowrap px-3 py-2.5 align-middle text-end">
+                <div class="inline-flex flex-col items-end">
+                  <span [class]="stockClass(row.stockTone)">
+                    {{ row.stockQty }}
+                    <span class="font-sans text-[11px] font-medium">({{ row.stockLabel }})</span>
+                  </span>
+                  @if (row.expiringSoon) {
+                    <span class="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-amber-700">
+                      <span [innerHTML]="'alertTriangle' | posIcon: 'h-3 w-3'"></span>
+                      <span>{{ copy.expiringSoon }}</span>
+                    </span>
+                  }
+                </div>
+              </td>
+              <td class="whitespace-nowrap px-3.5 py-2.5 align-middle text-end">
+                <button
+                  type="button"
+                  [class]="addClass(row.disabled)"
+                  [disabled]="row.disabled"
+                  (click)="keepButton($event); picked.emit(row.id)"
+                >
+                  <span [innerHTML]="'plus' | posIcon: 'h-3.5 w-3.5'"></span>
+                  <span>{{ copy.addToCart }}</span>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+  <div class="hidden items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-2 text-[11px] text-slate-500 sm:flex">
+    <div class="flex flex-wrap items-center gap-4">
+      <span><kbd class="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-700">Ctrl+K</kbd> {{ copy.shortcutFocusSearch }}</span>
+      <span><kbd class="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-700">↑/↓</kbd> {{ copy.shortcutNavigate }}</span>
+      <span><kbd class="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-700">Enter</kbd> {{ copy.shortcutSelect }}</span>
+      <span><kbd class="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-700">Ctrl+Enter</kbd> {{ copy.shortcutCheckout }}</span>
+      <span><kbd class="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-700">Esc</kbd> {{ copy.shortcutClose }}</span>
+    </div>
+  </div>
+</section>

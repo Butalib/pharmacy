@@ -1,0 +1,42 @@
+<div class="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-4 p-4 sm:p-6">
+  <app-history-toolbar
+    [filters]="history.filterState()"
+    [preset]="history.datePreset()"
+    (back)="backToPos()"
+    (filterChange)="patchFilter($event)"
+    (today)="setToday()"
+    (last7)="setLast7()"
+    (allDates)="setAllDates()"
+  />
+
+  <section aria-label="Sales Summary" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    @for (card of history.kpis(); track card.id) {
+      <div class="rounded-xl border border-slate-200 bg-white p-4">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-slate-500">{{ card.label }}</span>
+          <span class="flex h-7 w-7 items-center justify-center rounded-lg" [class]="card.iconClass">
+            <span [innerHTML]="card.icon | historyIcon: 'h-3.5 w-3.5'"></span>
+          </span>
+        </div>
+        <div class="mt-2 font-mono text-lg font-bold tabular-nums" [class]="card.valueClass">{{ card.value }}</div>
+      </div>
+    }
+  </section>
+
+  <app-history-invoice-table
+    [rows]="history.rows()"
+    (details)="openDetail($event)"
+    (returned)="openReturn($event)"
+    (cleared)="clearFilters()"
+  />
+</div>
+
+<app-history-modals
+  [detail]="history.detail()"
+  [returnDialog]="history.returnDialog()"
+  (closed)="closeModal()"
+  (printed)="printReceipt()"
+  (qtyChange)="setReturnQty($event)"
+  (reasonChange)="setReturnReason($event)"
+  (confirmed)="confirmReturn()"
+/>

@@ -1,0 +1,21 @@
+:host {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  width: 100%;
+}
+
+@media print {
+  :host > div,
+  app-history-toolbar,
+  app-history-invoice-table,
+  section {
+    display: none !important;
+  }
+
+  #thermal-receipt-print-area {
+    box-shadow: none !important;
+    border: none !important;
+  }
+}

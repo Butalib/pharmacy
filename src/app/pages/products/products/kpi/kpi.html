@@ -1,0 +1,13 @@
+<section aria-label="Products Summary" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+  @for (card of cards(); track card.id) {
+    <div class="rounded-xl border border-slate-200 bg-white p-4">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-medium text-slate-500">{{ card.label }}</span>
+        <span class="flex h-7 w-7 items-center justify-center rounded-lg" [class]="card.iconClass">
+          <span [innerHTML]="card.icon | productsIcon: 'h-3.5 w-3.5'"></span>
+        </span>
+      </div>
+      <div class="mt-2 font-mono text-2xl font-bold tabular-nums" [class]="card.valueClass">{{ card.value }}</div>
+    </div>
+  }
+</section>

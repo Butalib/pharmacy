@@ -1,0 +1,120 @@
+<div class="space-y-4">
+  <div class="rounded-xl border border-slate-200 bg-white p-4">
+    <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
+      <label class="block text-xs">
+        <span class="mb-1 block text-[11px] font-semibold text-slate-500">{{ copy.movProduct }}</span>
+        <select class="h-9 w-full rounded-lg border border-slate-200 bg-white px-2" [value]="filters().productId" (change)="filterChange.emit({ productId: typed($event) })">
+          <option value="all">{{ copy.movAllProducts }}</option>
+          @for (choice of products(); track choice.value) {
+            <option [value]="choice.value">{{ choice.label }}</option>
+          }
+        </select>
+      </label>
+      <label class="block text-xs">
+        <span class="mb-1 block text-[11px] font-semibold text-slate-500">{{ copy.movBarcode }}</span>
+        <input type="text" [value]="filters().barcode" class="h-9 w-full rounded-lg border border-slate-200 px-2 font-mono" (input)="filterChange.emit({ barcode: typed($event) })" />
+      </label>
+      <label class="block text-xs">
+        <span class="mb-1 block text-[11px] font-semibold text-slate-500">{{ copy.movBatch }}</span>
+        <input type="text" [value]="filters().batch" class="h-9 w-full rounded-lg border border-slate-200 px-2 font-mono" (input)="filterChange.emit({ batch: typed($event) })" />
+      </label>
+      <label class="block text-xs">
+        <span class="mb-1 block text-[11px] font-semibold text-slate-500">{{ copy.movType }}</span>
+        <select class="h-9 w-full rounded-lg border border-slate-200 bg-white px-2" [value]="filters().type" (change)="filterChange.emit({ type: typed($event) })">
+          @for (choice of types; track choice.value) {
+            <option [value]="choice.value">{{ choice.label }}</option>
+          }
+        </select>
+      </label>
+      <label class="block text-xs">
+        <span class="mb-1 block text-[11px] font-semibold text-slate-500">{{ copy.movEmployee }}</span>
+        <select class="h-9 w-full rounded-lg border border-slate-200 bg-white px-2" [value]="filters().employeeId" (change)="filterChange.emit({ employeeId: typed($event) })">
+          <option value="all">{{ copy.movAllEmployees }}</option>
+          @for (choice of employees(); track choice.value) {
+            <option [value]="choice.value">{{ choice.label }}</option>
+          }
+        </select>
+      </label>
+      <label class="block text-xs">
+        <span class="mb-1 block text-[11px] font-semibold text-slate-500">{{ copy.movFrom }}</span>
+        <input type="date" [value]="filters().dateFrom" class="h-9 w-full rounded-lg border border-slate-200 px-2 font-mono" (input)="filterChange.emit({ dateFrom: typed($event) })" />
+      </label>
+      <label class="block text-xs">
+        <span class="mb-1 block text-[11px] font-semibold text-slate-500">{{ copy.movTo }}</span>
+        <div class="flex items-center gap-1.5">
+          <input type="date" [value]="filters().dateTo" class="h-9 w-full rounded-lg border border-slate-200 px-2 font-mono" (input)="filterChange.emit({ dateTo: typed($event) })" />
+          <button type="button" class="h-9 shrink-0 cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50" (click)="cleared.emit()">
+            {{ copy.clearFilters }}
+          </button>
+        </div>
+      </label>
+    </div>
+  </div>
+
+  <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+    @if (rows().length === 0) {
+      <div class="px-6 py-12 text-center text-xs text-slate-500">{{ copy.noResultsTitle }}</div>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-start text-xs">
+          <thead class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600">
+            <tr>
+              <th class="px-3.5 py-2.5 text-start whitespace-nowrap">{{ copy.colDate }}</th>
+              <th class="px-3.5 py-2.5 text-start whitespace-nowrap">{{ copy.movRef }}</th>
+              <th class="px-3.5 py-2.5 text-start whitespace-nowrap">{{ copy.colProduct }}</th>
+              <th class="px-3.5 py-2.5 text-start whitespace-nowrap">{{ copy.batchNumber }}</th>
+              <th class="px-3.5 py-2.5 text-start whitespace-nowrap">{{ copy.movType }}</th>
+              <th class="px-3.5 py-2.5 text-end whitespace-nowrap">{{ copy.movIn }}</th>
+              <th class="px-3.5 py-2.5 text-end whitespace-nowrap">{{ copy.movOut }}</th>
+              <th class="px-3.5 py-2.5 text-end whitespace-nowrap">{{ copy.movBalance }}</th>
+              <th class="px-3.5 py-2.5 text-start whitespace-nowrap">{{ copy.movBy }}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (row of rows(); track row.id) {
+              <tr class="cursor-pointer transition-colors hover:bg-slate-50" (click)="opened.emit(row.id)">
+                <td class="px-3.5 py-2.5 font-mono text-[11px] text-slate-600 tabular-nums whitespace-nowrap">{{ row.dateLabel }}</td>
+                <td class="px-3.5 py-2.5 font-mono font-semibold text-teal-800 whitespace-nowrap">{{ row.reference }}</td>
+                <td class="px-3.5 py-2.5">
+                  <div class="font-semibold text-slate-900">{{ row.productName }}</div>
+                  <div class="font-mono text-[10px] text-slate-400">{{ row.barcode }}</div>
+                </td>
+                <td class="px-3.5 py-2.5 font-mono text-slate-700 whitespace-nowrap">{{ row.batchNumber }}</td>
+                <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap" [class]="row.typeTone">{{ row.typeLabel }}</td>
+                <td class="px-3.5 py-2.5 text-end font-mono font-bold tabular-nums" [class]="row.qtyInTone">{{ row.qtyInLabel }}</td>
+                <td class="px-3.5 py-2.5 text-end font-mono font-bold tabular-nums" [class]="row.qtyOutTone">{{ row.qtyOutLabel }}</td>
+                <td class="px-3.5 py-2.5 text-end font-mono font-bold text-slate-900 tabular-nums">{{ row.balance }}</td>
+                <td class="px-3.5 py-2.5 text-slate-700 whitespace-nowrap">{{ row.performer }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>
+
+@if (detail(); as item) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true" (click)="closed.emit()">
+    <div class="w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl" (click)="$event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">{{ item.reference }}</h3>
+          <p class="text-xs text-slate-500">{{ item.dateLabel }}</p>
+        </div>
+        <button type="button" class="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-100" (click)="closed.emit()">
+          <span [innerHTML]="'x' | inventoryIcon: 'h-4 w-4'"></span>
+        </button>
+      </div>
+      <div class="space-y-2 p-5 text-xs">
+        <div class="flex justify-between"><span class="text-slate-500">{{ copy.colProduct }}</span><span class="font-semibold">{{ item.productName }}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">{{ copy.batchNumber }}</span><span class="font-mono">{{ item.batchNumber }}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">{{ copy.movType }}</span><span class="font-semibold" [class]="item.typeTone">{{ item.typeLabel }}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">{{ copy.movIn }} / {{ copy.movOut }}</span><span class="font-mono font-bold">{{ item.qtyInLabel }} / {{ item.qtyOutLabel }}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">{{ copy.movBalance }}</span><span class="font-mono font-bold">{{ item.balance }}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">{{ copy.movBy }}</span><span>{{ item.performer }}</span></div>
+        <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-slate-700">{{ item.notes || '—' }}</div>
+      </div>
+    </div>
+  </div>
+}

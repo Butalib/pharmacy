@@ -1,0 +1,59 @@
+@if (open()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true" aria-labelledby="count-create-title" (click)="closed.emit()">
+    <div class="w-full max-w-lg overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl" (click)="$event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <h3 id="count-create-title" class="text-base font-bold text-slate-900">{{ copy.countsCreateTitle }}</h3>
+        <button type="button" class="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700" [attr.aria-label]="copy.close" (click)="closed.emit()">
+          <span [innerHTML]="'x' | inventoryIcon: 'h-4 w-4'"></span>
+        </button>
+      </div>
+
+      <form class="space-y-3 p-5 text-xs" (submit)="submit($event)">
+        <label class="block">
+          <span class="mb-1 block font-semibold text-slate-600">{{ copy.countsFieldName }}</span>
+          <input type="text" required [value]="draft().name" class="h-10 w-full rounded-lg border border-slate-300 px-3" (input)="draftChange.emit({ name: typed($event) })" />
+        </label>
+
+        <label class="block">
+          <span class="mb-1 block font-semibold text-slate-600">{{ copy.countsFieldDate }}</span>
+          <input type="date" required [value]="draft().date" class="h-10 w-full rounded-lg border border-slate-300 px-3 font-mono" (input)="draftChange.emit({ date: typed($event) })" />
+        </label>
+
+        <label class="block">
+          <span class="mb-1 block font-semibold text-slate-600">{{ copy.countsFieldScope }}</span>
+          <select class="h-10 w-full rounded-lg border border-slate-300 px-3" [value]="draft().scope" (change)="setScope($event)">
+            @for (choice of scopes; track choice.value) {
+              <option [value]="choice.value">{{ choice.label }}</option>
+            }
+          </select>
+        </label>
+
+        @if (draft().scope === 'category') {
+          <label class="block">
+            <span class="mb-1 block font-semibold text-slate-600">{{ copy.category }}</span>
+            <select class="h-10 w-full rounded-lg border border-slate-300 px-3" [value]="draft().category" (change)="draftChange.emit({ category: typed($event) })">
+              <option value="all">{{ copy.allCategories }}</option>
+              @for (choice of categories(); track choice.value) {
+                <option [value]="choice.value">{{ choice.label }}</option>
+              }
+            </select>
+          </label>
+        }
+
+        <label class="block">
+          <span class="mb-1 block font-semibold text-slate-600">{{ copy.countsFieldNotes }}</span>
+          <textarea rows="3" [value]="draft().notes" class="w-full rounded-lg border border-slate-300 px-3 py-2" (input)="draftChange.emit({ notes: typed($event) })"></textarea>
+        </label>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" class="h-9 cursor-pointer rounded-lg border border-slate-200 bg-white px-4 font-semibold text-slate-700 hover:bg-slate-50" (click)="closed.emit()">
+            {{ copy.countsCancel }}
+          </button>
+          <button type="submit" class="h-9 cursor-pointer rounded-lg bg-teal-700 px-4 font-semibold text-white hover:bg-teal-800">
+            {{ copy.countsSubmit }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

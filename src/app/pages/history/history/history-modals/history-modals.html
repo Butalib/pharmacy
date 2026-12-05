@@ -1,0 +1,245 @@
+@if (detail(); as inv) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true" aria-labelledby="history-detail-title">
+    <div class="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+      <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div>
+          <h3 id="history-detail-title" class="text-base font-bold text-slate-900">
+            {{ copy.invoiceDetailsTitle }} — <span class="font-mono">{{ inv.invoiceNumber }}</span>
+          </h3>
+          <p class="text-xs text-slate-500">{{ inv.statusLabel }}</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+            (click)="printed.emit()"
+          >
+            <span [innerHTML]="'printer' | historyIcon: 'h-3.5 w-3.5'"></span>
+            <span>{{ copy.printReceipt }}</span>
+          </button>
+          <button
+            type="button"
+            class="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            [attr.aria-label]="copy.close"
+            (click)="closed.emit()"
+          >
+            <span [innerHTML]="'x' | historyIcon: 'h-4 w-4'"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid min-h-0 flex-1 grid-cols-1 gap-5 overflow-y-auto p-5 md:grid-cols-2">
+        <div class="space-y-4">
+          <div class="overflow-hidden rounded-lg border border-slate-200">
+            <table class="w-full text-start text-xs">
+              <thead class="border-b border-slate-200 bg-slate-50 text-[11px] text-slate-600">
+                <tr>
+                  <th class="px-3 py-2 text-start">{{ copy.colProductName }}</th>
+                  <th class="px-3 py-2 text-end">{{ copy.qtyLabel }}</th>
+                  <th class="px-3 py-2 text-end">{{ copy.colTotal }}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                @for (line of inv.lines; track line.name + line.batchNumber) {
+                  <tr>
+                    <td class="px-3 py-2">
+                      <div class="font-semibold text-slate-900">{{ line.name }}</div>
+                      <div class="font-mono text-[10px] text-slate-500">
+                        {{ copy.batchLabel }}: {{ line.batchNumber }}
+                        @if (line.returnedQty > 0) {
+                          <span class="ms-2 font-semibold text-amber-700">· {{ copy.returnedLabel }}: {{ line.returnedQty }}</span>
+                        }
+                      </div>
+                    </td>
+                    <td class="px-3 py-2 text-end font-mono tabular-nums">{{ line.quantity }}</td>
+                    <td class="px-3 py-2 text-end font-mono font-semibold tabular-nums">{{ line.lineTotalLabel }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (inv.returns.length > 0) {
+            <div class="rounded-lg border border-amber-200 bg-amber-50/50 p-3.5">
+              <h4 class="text-xs font-bold text-amber-900">{{ copy.returnHistoryHeader }}</h4>
+              <div class="mt-2 space-y-2">
+                @for (ret of inv.returns; track ret.returnId) {
+                  <div class="rounded-md border border-amber-200 bg-white p-2.5 text-[11px]">
+                    <div class="flex justify-between font-semibold text-slate-900">
+                      <span class="font-mono">{{ ret.returnId }}</span>
+                      <span class="font-mono text-red-700">-{{ ret.refundLabel }}</span>
+                    </div>
+                    <div class="mt-0.5 text-slate-600">{{ ret.byName }} · {{ ret.reason }}</div>
+                    <div class="mt-1 font-mono text-[10px] text-slate-500">{{ ret.itemsLabel }}</div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="rounded-xl bg-slate-100 p-4">
+          <div id="thermal-receipt-print-area" class="mx-auto w-full max-w-[300px] rounded-lg border border-slate-200 bg-white p-4 font-mono text-[11px] leading-relaxed text-slate-900">
+            <div class="border-b border-dashed border-slate-300 pb-3 text-center">
+              <div class="text-sm font-bold">{{ inv.pharmacyName }}</div>
+              <div class="mt-0.5 text-[10px] text-slate-600">{{ inv.address }}</div>
+              <div class="text-[10px] text-slate-600">Tel: {{ inv.phone }}</div>
+              <div class="mt-2 text-[11px] font-bold tracking-wide">{{ copy.receiptTitle }}</div>
+            </div>
+            <div class="space-y-1 border-b border-dashed border-slate-300 py-2.5 text-[10px]">
+              <div class="flex justify-between gap-2">
+                <span class="text-slate-600">{{ copy.invoiceNumber }}:</span>
+                <span class="font-bold tabular-nums">{{ inv.invoiceNumber }}</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-slate-600">{{ copy.dateTime }}:</span>
+                <span class="tabular-nums">{{ inv.receiptWhen }}</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-slate-600">{{ copy.cashierName }}:</span>
+                <span>{{ inv.cashierName }}</span>
+              </div>
+            </div>
+            <div class="space-y-2 border-b border-dashed border-slate-300 py-2.5">
+              @for (line of inv.receiptLines; track line.name + line.batchNumber) {
+                <div class="text-[10px]">
+                  <div class="font-semibold">{{ line.name }}</div>
+                  <div class="text-slate-500">{{ line.strength }} · {{ copy.batchLabel }} {{ line.batchNumber }}</div>
+                  <div class="mt-0.5 flex justify-between gap-2 tabular-nums">
+                    <span>{{ line.quantity }} × {{ line.unitPriceLabel }}</span>
+                    <span class="font-semibold">{{ line.lineTotalLabel }}</span>
+                  </div>
+                  @if (line.hasDiscount) {
+                    <div class="text-end text-amber-700">-{{ line.discountLabel }}</div>
+                  }
+                </div>
+              }
+            </div>
+            <div class="space-y-1 border-b border-dashed border-slate-300 py-2.5 text-[10px]">
+              <div class="flex justify-between gap-2">
+                <span class="text-slate-600">{{ copy.subtotal }}</span>
+                <span class="tabular-nums">{{ inv.subtotalLabel }}</span>
+              </div>
+              @if (inv.hasDiscount) {
+                <div class="flex justify-between gap-2 text-amber-700">
+                  <span>{{ copy.totalDiscount }}</span>
+                  <span class="tabular-nums">-{{ inv.discountLabel }}</span>
+                </div>
+              }
+              <div class="flex justify-between gap-2 font-bold">
+                <span>{{ copy.finalTotal }}</span>
+                <span class="tabular-nums">{{ inv.finalTotalLabel }}</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-slate-600">{{ copy.cashPaid }}</span>
+                <span class="tabular-nums">{{ inv.cashLabel }}</span>
+              </div>
+              <div class="flex justify-between gap-2 font-semibold text-emerald-800">
+                <span>{{ copy.changeReturned }}</span>
+                <span class="tabular-nums">{{ inv.changeLabel }}</span>
+              </div>
+            </div>
+            <div class="pt-3 text-center text-[10px] text-slate-600">{{ inv.footer }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+} @else if (returnDialog(); as ret) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true" aria-labelledby="history-return-title">
+    <div class="w-full max-w-2xl overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+      <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div>
+          <h3 id="history-return-title" class="text-base font-bold text-slate-900">
+            {{ copy.returnModalTitle }} — <span class="font-mono">{{ ret.invoiceNumber }}</span>
+          </h3>
+          <p class="mt-0.5 text-xs text-slate-500">{{ copy.returnModalDesc }}</p>
+        </div>
+        <button
+          type="button"
+          class="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+          [attr.aria-label]="copy.close"
+          (click)="closed.emit()"
+        >
+          <span [innerHTML]="'x' | historyIcon: 'h-4 w-4'"></span>
+        </button>
+      </div>
+
+      <form class="space-y-4 p-5" (submit)="submit($event)">
+        <div class="overflow-x-auto rounded-lg border border-slate-200">
+          <table class="w-full text-start text-xs">
+            <thead class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600">
+              <tr>
+                <th class="px-3.5 py-2.5 text-start">{{ copy.colProductName }}</th>
+                <th class="px-3.5 py-2.5 text-end">{{ copy.soldQtyCol }}</th>
+                <th class="px-3.5 py-2.5 text-end">{{ copy.alreadyReturnedCol }}</th>
+                <th class="px-3.5 py-2.5 text-end">{{ copy.returnQtyCol }}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @for (line of ret.lines; track line.key) {
+                <tr>
+                  <td class="px-3.5 py-2.5">
+                    <div class="font-semibold text-slate-900">{{ line.name }}</div>
+                    <div class="font-mono text-[10px] text-slate-500">{{ copy.batchLabel }}: {{ line.batchNumber }}</div>
+                  </td>
+                  <td class="px-3.5 py-2.5 text-end font-mono tabular-nums">{{ line.soldQty }}</td>
+                  <td class="px-3.5 py-2.5 text-end font-mono text-slate-500 tabular-nums">{{ line.returnedQty }}</td>
+                  <td class="px-3.5 py-2.5 text-end">
+                    <input
+                      type="number"
+                      min="0"
+                      [max]="line.maxReturnable"
+                      [disabled]="line.disabled"
+                      [value]="line.qty"
+                      class="h-8 w-16 rounded-md border border-slate-300 bg-white px-2 text-end font-mono text-xs font-semibold tabular-nums disabled:bg-slate-100"
+                      (input)="qty($event, line.key, line.maxReturnable)"
+                    />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <label for="return-reason-input" class="mb-1.5 block text-xs font-semibold text-slate-700">{{ copy.returnReasonLabel }}</label>
+          <input
+            id="return-reason-input"
+            type="text"
+            [value]="ret.reason"
+            [placeholder]="copy.returnReasonPlaceholder"
+            class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+            (input)="reason($event)"
+          />
+        </div>
+
+        <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
+          <span class="text-xs font-semibold text-slate-700">{{ copy.refundTotal }}</span>
+          <span class="font-mono text-lg font-bold text-red-700 tabular-nums">{{ ret.refundLabel }}</span>
+        </div>
+
+        @if (ret.error) {
+          <p class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800">{{ ret.error }}</p>
+        }
+
+        <div class="flex items-center justify-end gap-2.5">
+          <button
+            type="button"
+            class="h-10 cursor-pointer rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            (click)="closed.emit()"
+          >
+            {{ copy.cancel }}
+          </button>
+          <button
+            type="submit"
+            [disabled]="ret.refundAmount <= 0"
+            class="h-10 cursor-pointer rounded-lg bg-amber-600 px-5 text-xs font-semibold text-white hover:bg-amber-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+          >
+            {{ copy.confirmReturn }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

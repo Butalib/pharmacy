@@ -1,0 +1,694 @@
+<div class="mx-auto w-full max-w-[1600px] space-y-5 p-4 sm:p-6">
+  @if (missing) {
+    <div class="rounded-xl border border-amber-200 bg-amber-50 p-6 text-xs text-amber-900">
+      <p class="font-bold">{{ copy.notFound }}</p>
+      <button
+        type="button"
+        class="mt-3 inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 font-semibold text-slate-700"
+        (click)="backToList()"
+      >
+        <span [innerHTML]="'arrowLeft' | purchasesIcon: 'h-4 w-4'"></span>
+        <span>{{ copy.backToList }}</span>
+      </button>
+    </div>
+  } @else if (mode === 'details') {
+    <div class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          (click)="backToList()"
+        >
+          <span [innerHTML]="'arrowLeft' | purchasesIcon: 'h-4 w-4'"></span>
+          <span>{{ copy.backToList }}</span>
+        </button>
+        <h2 class="text-base font-bold text-slate-900">{{ title() }}</h2>
+      </div>
+      @if (canEditDetails()) {
+        <button
+          type="button"
+          class="inline-flex h-10 items-center gap-1.5 rounded-lg bg-teal-700 px-4 text-xs font-semibold text-white hover:bg-teal-800"
+          (click)="openEdit()"
+        >
+          <span [innerHTML]="'pencil' | purchasesIcon: 'h-3.5 w-3.5'"></span>
+          <span>{{ copy.edit }}</span>
+        </button>
+      }
+    </div>
+
+    @if (purchases.detail(invoiceId || ''); as detail) {
+      <section class="rounded-xl border border-slate-200 bg-white p-5">
+        <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3">
+          <h3 class="text-sm font-bold text-slate-900">{{ copy.detailsTitle }}</h3>
+          <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+            {{ statusLabel(detail.status) }}
+          </span>
+          <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+            {{ paymentLabel(detail.paymentStatus) }}
+          </span>
+        </div>
+        <dl class="mt-3 grid grid-cols-1 gap-x-8 text-xs md:grid-cols-2">
+          <div class="flex justify-between gap-4 border-b border-slate-100 py-2.5">
+            <dt class="text-slate-500">{{ copy.fieldInvoiceNumber }}</dt>
+            <dd class="font-mono font-semibold text-slate-900">{{ detail.invoiceNumber }}</dd>
+          </div>
+          <div class="flex justify-between gap-4 border-b border-slate-100 py-2.5">
+            <dt class="text-slate-500">{{ copy.fieldSupplierInvoice }}</dt>
+            <dd class="font-mono font-semibold text-slate-900">{{ detail.supplierInvoiceNumber }}</dd>
+          </div>
+          <div class="flex justify-between gap-4 border-b border-slate-100 py-2.5">
+            <dt class="text-slate-500">{{ copy.colSupplier }}</dt>
+            <dd class="font-semibold text-slate-900">{{ detail.supplierName }}</dd>
+          </div>
+          <div class="flex justify-between gap-4 border-b border-slate-100 py-2.5">
+            <dt class="text-slate-500">{{ copy.fieldRecordedBy }}</dt>
+            <dd class="font-semibold text-slate-900">{{ detail.createdByNameAr || detail.createdByName }}</dd>
+          </div>
+          <div class="flex justify-between gap-4 border-b border-slate-100 py-2.5">
+            <dt class="text-slate-500">{{ copy.fieldPurchaseDate }}</dt>
+            <dd class="font-mono font-semibold text-slate-900">{{ detail.purchaseDate }}</dd>
+          </div>
+          <div class="flex justify-between gap-4 border-b border-slate-100 py-2.5">
+            <dt class="text-slate-500">{{ copy.fieldReceivingDate }}</dt>
+            <dd class="font-mono font-semibold text-slate-900">{{ detail.receivingDate }}</dd>
+          </div>
+          <div class="flex justify-between gap-4 border-b border-slate-100 py-2.5">
+            <dt class="text-slate-500">{{ copy.colTotal }}</dt>
+            <dd class="font-mono font-semibold text-slate-900">{{ detail.totalAmountLabel }}</dd>
+          </div>
+          <div class="flex justify-between gap-4 border-b border-slate-100 py-2.5">
+            <dt class="text-slate-500">{{ copy.colOutstanding }}</dt>
+            <dd class="font-mono font-semibold text-slate-900">{{ detail.outstandingAmountLabel }}</dd>
+          </div>
+          <div class="flex justify-between gap-4 border-b border-slate-100 py-2.5 md:col-span-2">
+            <dt class="text-slate-500">{{ copy.fieldInternalNotes }}</dt>
+            <dd class="max-w-[70%] text-end font-semibold text-slate-900">{{ detail.internalNotes || '—' }}</dd>
+          </div>
+          <div class="flex justify-between gap-4 py-2.5 md:col-span-2">
+            <dt class="text-slate-500">{{ copy.fieldSupplierNotes }}</dt>
+            <dd class="max-w-[70%] text-end font-semibold text-slate-900">{{ detail.supplierNotes || '—' }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div class="border-b border-slate-100 px-5 py-3 text-sm font-bold text-slate-900">{{ copy.sectionLines }}</div>
+        <div class="overflow-auto">
+          <table class="min-w-full text-xs">
+            <thead class="bg-slate-50 text-slate-600">
+              <tr>
+                <th class="px-3.5 py-2.5 text-start font-semibold">{{ copy.colProductName }}</th>
+                <th class="px-3.5 py-2.5 text-start font-semibold">{{ copy.fieldBatch }}</th>
+                <th class="px-3.5 py-2.5 text-start font-semibold">{{ copy.fieldExpiry }}</th>
+                <th class="px-3.5 py-2.5 text-end font-semibold">{{ copy.fieldQty }}</th>
+                <th class="px-3.5 py-2.5 text-end font-semibold">{{ copy.fieldUnitCost }}</th>
+                <th class="px-3.5 py-2.5 text-end font-semibold">{{ copy.colTotal }}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @for (line of detail.lineViews; track line.lineId) {
+                <tr>
+                  <td class="px-3.5 py-3">
+                    <div class="font-semibold text-slate-900">{{ line.productNameAr || line.productName }}</div>
+                    <div class="mt-0.5 font-mono text-[11px] text-slate-500">{{ line.barcode }}</div>
+                  </td>
+                  <td class="px-3.5 py-3 font-mono text-slate-700">{{ line.batchNumber }}</td>
+                  <td class="px-3.5 py-3 font-mono text-slate-700">{{ line.expiryDate }}</td>
+                  <td class="px-3.5 py-3 text-end font-mono tabular-nums text-slate-700">{{ line.quantity }}</td>
+                  <td class="px-3.5 py-3 text-end font-mono tabular-nums text-slate-700">{{ line.unitCostLabel }}</td>
+                  <td class="px-3.5 py-3 text-end font-mono font-semibold tabular-nums text-slate-900">
+                    {{ line.lineTotalLabel }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  } @else {
+    <div class="space-y-2">
+      <nav class="text-[11px] text-slate-500" aria-label="Breadcrumb">
+        <span>{{ copy.breadcrumbRoot }}</span>
+        <span class="mx-1">/</span>
+        <span class="font-semibold text-slate-700">{{ title() }}</span>
+      </nav>
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="text-lg font-bold tracking-tight text-slate-900">{{ title() }}</h2>
+          <p class="mt-0.5 text-xs text-slate-600">{{ copy.formSubtitle }}</p>
+        </div>
+        <button
+          type="button"
+          class="inline-flex h-9 items-center gap-1.5 self-start rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          (click)="backToList()"
+        >
+          <span [innerHTML]="'arrowLeft' | purchasesIcon: 'h-3.5 w-3.5'"></span>
+          <span>{{ copy.backToList }}</span>
+        </button>
+      </div>
+    </div>
+
+    <section class="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-bold text-slate-900">{{ copy.sectionHeader }}</h3>
+        @if (purchases.selectedSupplier(); as supplier) {
+          <span class="inline-flex items-center gap-1 text-xs font-semibold text-teal-800">
+            <span [innerHTML]="'building' | purchasesIcon: 'h-3.5 w-3.5'"></span>
+            <span>{{ supplier.nameAr || supplier.name }}</span>
+          </span>
+        }
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div class="relative md:col-span-2 lg:col-span-1">
+          <label class="mb-1 block text-xs font-semibold text-slate-700">
+            {{ copy.fieldSupplier }} <span class="text-red-600">*</span>
+          </label>
+          <button
+            type="button"
+            class="flex h-10 w-full items-center justify-between rounded-lg border bg-white px-3 text-start text-xs"
+            [class]="purchases.formErrors().fields.supplierId ? 'border-red-500' : 'border-slate-200 hover:border-slate-300'"
+            (click)="toggleSupplierMenu()"
+          >
+            <span [class]="purchases.selectedSupplier() ? 'font-semibold text-slate-900' : 'text-slate-400'">
+              {{ supplierLabel() }}
+            </span>
+            <span class="text-slate-400" [innerHTML]="'search' | purchasesIcon: 'h-3.5 w-3.5'"></span>
+          </button>
+          @if (purchases.isSupplierMenuOpen()) {
+            <div class="absolute inset-x-0 z-30 mt-1 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+              <div class="border-b border-slate-100 p-2">
+                <input
+                  type="text"
+                  class="h-8 w-full rounded-md border border-slate-200 bg-slate-50 px-2.5 text-xs focus:border-teal-600 focus:bg-white focus:outline-none"
+                  [placeholder]="copy.searchSupplierPlaceholder"
+                  [value]="purchases.supplierSearchQuery()"
+                  (input)="setSupplierSearch($any($event.target).value)"
+                />
+              </div>
+              <div class="max-h-56 divide-y divide-slate-100 overflow-y-auto">
+                @for (supplier of purchases.supplierChoices(); track supplier.id) {
+                  <button
+                    type="button"
+                    class="flex w-full items-center justify-between px-3 py-2 text-start text-xs transition-colors"
+                    [class]="
+                      purchases.formState().supplierId === supplier.id
+                        ? 'bg-teal-50 font-semibold text-teal-900'
+                        : 'text-slate-800 hover:bg-slate-50'
+                    "
+                    (click)="selectSupplier(supplier.id)"
+                  >
+                    <div>
+                      <div>{{ supplier.nameAr || supplier.name }}</div>
+                      <div class="font-mono text-[11px] text-slate-500">{{ supplier.code }} · {{ supplier.phone }}</div>
+                    </div>
+                  </button>
+                } @empty {
+                  <div class="px-3 py-3 text-xs text-slate-500">{{ copy.noProductResults }}</div>
+                }
+              </div>
+            </div>
+          }
+          @if (purchases.formErrors().fields.supplierId; as err) {
+            <p class="mt-1 text-[11px] font-medium text-red-600">{{ err }}</p>
+          }
+          @if (purchases.selectedSupplier(); as supplier) {
+            <p class="mt-1 text-[11px] text-slate-500">
+              {{ supplier.contactPersonAr || supplier.contactPerson }} ·
+              <span class="font-mono">{{ supplier.phone }}</span>
+            </p>
+          }
+        </div>
+
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-700">{{ copy.fieldInvoiceNumber }}</label>
+          <input
+            type="text"
+            readonly
+            class="h-10 w-full rounded-lg border border-slate-200 bg-slate-100 px-3 font-mono text-xs font-bold text-slate-800"
+            [value]="purchases.formState().invoiceNumber"
+          />
+        </div>
+
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-700">
+            {{ copy.fieldSupplierInvoice }} <span class="text-red-600">*</span>
+          </label>
+          <input
+            type="text"
+            placeholder="e.g. IBN-91042"
+            [class]="inputClass(!!purchases.formErrors().fields.supplierInvoiceNumber) + ' font-mono'"
+            [value]="purchases.formState().supplierInvoiceNumber"
+            (input)="patchSupplierInvoiceNumber($any($event.target).value)"
+          />
+          @if (purchases.formErrors().fields.supplierInvoiceNumber; as err) {
+            <p class="mt-1 text-[11px] font-medium text-red-600">{{ err }}</p>
+          }
+        </div>
+
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-700">
+            {{ copy.fieldPurchaseDate }} <span class="text-red-600">*</span>
+          </label>
+          <input
+            type="date"
+            [class]="inputClass(!!purchases.formErrors().fields.purchaseDate) + ' font-mono'"
+            [value]="purchases.formState().purchaseDate"
+            (input)="patchPurchaseDate($any($event.target).value)"
+          />
+          @if (purchases.formErrors().fields.purchaseDate; as err) {
+            <p class="mt-1 text-[11px] font-medium text-red-600">{{ err }}</p>
+          }
+        </div>
+
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-700">
+            {{ copy.fieldReceivingDate }} <span class="text-red-600">*</span>
+          </label>
+          <input
+            type="date"
+            [class]="inputClass(!!purchases.formErrors().fields.receivingDate) + ' font-mono'"
+            [value]="purchases.formState().receivingDate"
+            (input)="patchReceivingDate($any($event.target).value)"
+          />
+          @if (purchases.formErrors().fields.receivingDate; as err) {
+            <p class="mt-1 text-[11px] font-medium text-red-600">{{ err }}</p>
+          }
+        </div>
+
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-700">{{ copy.fieldRecordedBy }}</label>
+          <input
+            type="text"
+            readonly
+            class="h-10 w-full rounded-lg border border-slate-200 bg-slate-100 px-3 text-xs font-medium text-slate-700"
+            [value]="purchases.formState().recordedByNameAr || purchases.formState().recordedByName"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm font-bold text-slate-900">{{ copy.sectionProducts }}</h3>
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-teal-800">
+          <span [innerHTML]="'barcode' | purchasesIcon: 'h-3.5 w-3.5'"></span>
+          <span>{{ copy.scannerReady }}</span>
+        </span>
+      </div>
+
+      <div class="relative">
+        <span class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-slate-400">
+          <span [innerHTML]="'search' | purchasesIcon: 'h-4 w-4'"></span>
+        </span>
+        <input
+          type="text"
+          class="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pe-8 ps-9 text-xs text-slate-900 focus:border-teal-600 focus:bg-white focus:outline-none"
+          [placeholder]="copy.prodSearchPlaceholder"
+          [value]="purchases.productSearchQuery()"
+          (input)="setProductSearch($any($event.target).value)"
+        />
+        @if (purchases.productSearchQuery()) {
+          <button
+            type="button"
+            class="absolute inset-y-0 end-0 flex items-center pe-2.5 text-slate-400 hover:text-slate-700"
+            (click)="clearProductSearch()"
+          >
+            <span [innerHTML]="'x' | purchasesIcon: 'h-4 w-4'"></span>
+          </button>
+        }
+      </div>
+
+      @if (purchases.productHits().length === 0) {
+        <div class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-5 text-center text-xs text-slate-500">
+          {{ copy.noProductResults }}
+        </div>
+      } @else {
+        <div class="overflow-x-auto rounded-lg border border-slate-200">
+          <table class="w-full border-collapse text-start text-xs">
+            <thead class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600">
+              <tr>
+                <th class="px-3 py-2 text-start">{{ copy.colProductName }}</th>
+                <th class="px-3 py-2 text-start">{{ copy.colIngredient }}</th>
+                <th class="px-3 py-2 text-start">{{ copy.colStrengthForm }}</th>
+                <th class="px-3 py-2 text-start">{{ copy.colBarcode }}</th>
+                <th class="px-3 py-2 text-end">{{ copy.colStock }}</th>
+                <th class="px-3 py-2 text-end">{{ copy.colPurchasePrice }}</th>
+                <th class="px-3 py-2 text-end">{{ copy.colAction }}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 bg-white">
+              @for (hit of purchases.productHits(); track hit.id) {
+                <tr class="hover:bg-slate-50/70">
+                  <td class="px-3 py-2 font-semibold text-slate-900">{{ hit.nameAr || hit.name }}</td>
+                  <td class="px-3 py-2 text-slate-600">{{ hit.ingredient }}</td>
+                  <td class="px-3 py-2 text-slate-600">{{ hit.strengthForm }}</td>
+                  <td class="px-3 py-2 font-mono text-slate-600">{{ hit.barcode }}</td>
+                  <td class="px-3 py-2 text-end font-mono font-semibold tabular-nums text-slate-800">{{ hit.stock }}</td>
+                  <td class="px-3 py-2 text-end font-mono tabular-nums text-slate-700">{{ hit.purchasePriceLabel }}</td>
+                  <td class="px-3 py-2 text-end">
+                    <button
+                      type="button"
+                      class="inline-flex h-7 items-center gap-1 rounded-md bg-teal-700 px-2.5 text-[11px] font-semibold text-white hover:bg-teal-800"
+                      (click)="addProduct(hit.id)"
+                    >
+                      <span [innerHTML]="'plus' | purchasesIcon: 'h-3 w-3'"></span>
+                      <span>{{ copy.addLine }}</span>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">{{ copy.sectionLines }}</h3>
+          @if (purchases.formErrors().fields.items; as err) {
+            <p class="mt-1 text-xs font-medium text-red-600">{{ err }}</p>
+          }
+        </div>
+        <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700">
+          <input
+            type="checkbox"
+            class="h-4 w-4 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+            [checked]="purchases.formState().taxEnabled"
+            (change)="toggleTax($any($event.target).checked)"
+          />
+          <span>{{ copy.fieldTaxToggle }}</span>
+        </label>
+      </div>
+
+      @if (purchases.formState().items.length === 0) {
+        <div class="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center text-xs text-slate-500">
+          {{ copy.noLines }}
+        </div>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-start text-xs">
+            <thead class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600">
+              <tr>
+                <th class="px-2.5 py-2.5 text-start">{{ copy.colProductName }}</th>
+                <th class="px-2.5 py-2.5 text-start">{{ copy.fieldBatch }} *</th>
+                <th class="px-2.5 py-2.5 text-start">{{ copy.fieldExpiry }} *</th>
+                <th class="px-2.5 py-2.5 text-end">{{ copy.fieldQty }} *</th>
+                <th class="px-2.5 py-2.5 text-end">{{ copy.fieldUnitCost }} *</th>
+                <th class="px-2.5 py-2.5 text-end">{{ copy.fieldLineDiscount }}</th>
+                @if (purchases.formState().taxEnabled) {
+                  <th class="px-2.5 py-2.5 text-end">{{ copy.fieldLineTax }}</th>
+                }
+                <th class="px-2.5 py-2.5 text-end">{{ copy.fieldLineTotal }}</th>
+                <th class="px-2.5 py-2.5 text-end">{{ copy.colAction }}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @for (line of purchases.formState().items; track line.lineId) {
+                <tr class="align-top hover:bg-slate-50/50">
+                  <td class="px-2.5 py-2.5">
+                    <div class="font-semibold text-slate-900">{{ line.productNameAr || line.productName }}</div>
+                    <div class="font-mono text-[11px] text-slate-500">{{ line.barcode }}</div>
+                    <button
+                      type="button"
+                      class="mt-1 text-[11px] font-semibold text-teal-800 hover:underline"
+                      (click)="duplicateLine(line.productId)"
+                    >
+                      {{ copy.addBatchLine }}
+                    </button>
+                  </td>
+                  <td class="px-2.5 py-2.5">
+                    <input
+                      type="text"
+                      placeholder="BATCH-01"
+                      [class]="fieldClass(!!lineError(line.lineId, 'batchNumber'), false, 'w-32')"
+                      [value]="line.batchNumber"
+                      (input)="patchLine(line.lineId, 'batchNumber', $any($event.target).value)"
+                    />
+                    @if (lineError(line.lineId, 'batchNumber'); as err) {
+                      <div class="mt-1 text-[11px] text-red-600">{{ err }}</div>
+                    }
+                  </td>
+                  <td class="px-2.5 py-2.5">
+                    <input
+                      type="date"
+                      [class]="
+                        fieldClass(!!lineError(line.lineId, 'expiryDate'), purchases.isNearExpiry(line.expiryDate), 'w-36')
+                      "
+                      [value]="line.expiryDate"
+                      (input)="patchLine(line.lineId, 'expiryDate', $any($event.target).value)"
+                    />
+                    @if (lineError(line.lineId, 'expiryDate'); as err) {
+                      <div class="mt-1 text-[11px] font-semibold text-red-600">{{ err }}</div>
+                    } @else if (purchases.isNearExpiry(line.expiryDate)) {
+                      <div class="mt-1 text-[11px] font-semibold text-amber-700">{{ copy.nearExpiryWarn }}</div>
+                    }
+                  </td>
+                  <td class="px-2.5 py-2.5 text-end">
+                    <input
+                      type="number"
+                      min="1"
+                      step="1"
+                      [class]="fieldClass(!!lineError(line.lineId, 'quantity'), false, 'w-20 text-end tabular-nums')"
+                      [value]="line.quantity"
+                      (input)="patchLine(line.lineId, 'quantity', $any($event.target).value)"
+                    />
+                    @if (lineError(line.lineId, 'quantity'); as err) {
+                      <div class="mt-1 text-[11px] text-red-600">{{ err }}</div>
+                    }
+                  </td>
+                  <td class="px-2.5 py-2.5 text-end">
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      [class]="fieldClass(!!lineError(line.lineId, 'unitCost'), false, 'w-24 text-end tabular-nums')"
+                      [value]="line.unitCost"
+                      (input)="patchLine(line.lineId, 'unitCost', $any($event.target).value)"
+                    />
+                  </td>
+                  <td class="px-2.5 py-2.5 text-end">
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      [class]="fieldClass(!!lineError(line.lineId, 'discount'), false, 'w-20 text-end tabular-nums')"
+                      [value]="line.discount"
+                      (input)="patchLine(line.lineId, 'discount', $any($event.target).value)"
+                    />
+                  </td>
+                  @if (purchases.formState().taxEnabled) {
+                    <td class="px-2.5 py-2.5 text-end">
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        [class]="fieldClass(!!lineError(line.lineId, 'tax'), false, 'w-20 text-end tabular-nums')"
+                        [value]="line.tax"
+                        (input)="patchLine(line.lineId, 'tax', $any($event.target).value)"
+                      />
+                    </td>
+                  }
+                  <td class="px-2.5 py-2.5 text-end font-mono font-bold tabular-nums whitespace-nowrap text-slate-900">
+                    {{ purchases.lineTotalLabel(line) }}
+                  </td>
+                  <td class="px-2.5 py-2.5 text-end">
+                    <button
+                      type="button"
+                      class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-white text-red-600 hover:bg-red-50"
+                      [attr.aria-label]="copy.removeLine"
+                      (click)="removeLine(line.lineId)"
+                    >
+                      <span [innerHTML]="'trash' | purchasesIcon: 'h-3.5 w-3.5'"></span>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <section class="space-y-4 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-7">
+        <h3 class="border-b border-slate-100 pb-3 text-sm font-bold text-slate-900">{{ copy.sectionNotes }}</h3>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-700">{{ copy.fieldInternalNotes }}</label>
+            <textarea
+              rows="3"
+              class="w-full rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-900 focus:border-teal-600 focus:outline-none"
+              [value]="purchases.formState().internalNotes"
+              (input)="patchInternalNotes($any($event.target).value)"
+            ></textarea>
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-700">{{ copy.fieldSupplierNotes }}</label>
+            <textarea
+              rows="3"
+              class="w-full rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-900 focus:border-teal-600 focus:outline-none"
+              [value]="purchases.formState().supplierNotes"
+              (input)="patchSupplierNotes($any($event.target).value)"
+            ></textarea>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-700">{{ copy.attachmentsLabel }}</span>
+            <label
+              class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+            >
+              <span [innerHTML]="'paperclip' | purchasesIcon: 'h-3.5 w-3.5'"></span>
+              <span>{{ copy.attachAdd }}</span>
+              <input type="file" multiple accept=".pdf,image/*" class="hidden" (change)="onAttach($event)" />
+            </label>
+          </div>
+          @if (purchases.formState().attachments.length > 0) {
+            <div class="divide-y divide-slate-100 rounded-lg border border-slate-200">
+              @for (att of purchases.formState().attachments; track att.id) {
+                <div class="flex items-center justify-between px-3 py-2 text-xs">
+                  <div class="flex items-center gap-2 truncate">
+                    <span class="shrink-0 text-slate-400" [innerHTML]="'paperclip' | purchasesIcon: 'h-3.5 w-3.5'"></span>
+                    <span class="truncate font-medium text-slate-800">{{ att.name }}</span>
+                    <span class="font-mono text-[11px] text-slate-400">{{ att.sizeLabel }}</span>
+                  </div>
+                  <button type="button" class="text-red-600 hover:text-red-800" (click)="removeAttachment(att.id)">
+                    <span [innerHTML]="'x' | purchasesIcon: 'h-3.5 w-3.5'"></span>
+                  </button>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="space-y-3 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-5">
+        <h3 class="border-b border-slate-100 pb-3 text-sm font-bold text-slate-900">{{ copy.sectionTotals }}</h3>
+        <div class="space-y-2.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-600">{{ copy.fieldTotalQty }}</span>
+            <span class="font-mono font-bold tabular-nums text-slate-900">{{ purchases.formTotals().totalQuantity }}</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-600">{{ copy.fieldSubtotal }}</span>
+            <span class="font-mono font-semibold tabular-nums text-slate-900">{{ money(purchases.formTotals().subtotal) }}</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-600">{{ copy.fieldItemDiscounts }}</span>
+            <span class="font-mono font-semibold tabular-nums text-slate-700">
+              {{ money(purchases.formTotals().itemDiscountsTotal) }}
+            </span>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <label class="text-slate-600">{{ copy.fieldInvoiceDiscount }}</label>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              class="h-8 w-28 rounded-md border bg-white px-2 text-end font-mono text-xs tabular-nums focus:border-teal-600 focus:outline-none"
+              [class]="purchases.formErrors().fields.invoiceDiscount ? 'border-red-500' : 'border-slate-200'"
+              [value]="purchases.formState().invoiceDiscount"
+              (input)="patchInvoiceDiscount($any($event.target).value)"
+            />
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-600">{{ copy.fieldTotalDiscounts }}</span>
+            <span class="font-mono font-semibold tabular-nums text-slate-700">
+              {{ money(purchases.formTotals().totalDiscounts) }}
+            </span>
+          </div>
+          @if (purchases.formState().taxEnabled) {
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600">{{ copy.fieldTaxAmount }}</span>
+              <span class="font-mono font-semibold tabular-nums text-slate-700">
+                {{ money(purchases.formTotals().taxAmount) }}
+              </span>
+            </div>
+          }
+          <div class="flex items-center justify-between gap-3">
+            <label class="text-slate-600">{{ copy.fieldShipping }}</label>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              class="h-8 w-28 rounded-md border bg-white px-2 text-end font-mono text-xs tabular-nums focus:border-teal-600 focus:outline-none"
+              [class]="purchases.formErrors().fields.shippingCost ? 'border-red-500' : 'border-slate-200'"
+              [value]="purchases.formState().shippingCost"
+              (input)="patchShippingCost($any($event.target).value)"
+            />
+          </div>
+          <div class="flex items-center justify-between border-t border-slate-200 pt-3 text-sm font-bold text-slate-900">
+            <span>{{ copy.fieldGrandTotal }}</span>
+            <span class="font-mono text-base tabular-nums text-teal-800">{{ money(purchases.formTotals().grandTotal) }}</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-4">
+          <button
+            type="button"
+            class="h-9 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            (click)="backToList()"
+          >
+            {{ copy.cancel }}
+          </button>
+          <button
+            type="button"
+            class="h-9 rounded-lg border border-slate-300 bg-slate-100 px-3.5 text-xs font-semibold text-slate-800 hover:bg-slate-200 disabled:opacity-50"
+            [disabled]="saving"
+            (click)="saveDraft()"
+          >
+            {{ saving ? copy.saving : copy.saveDraft }}
+          </button>
+          <button
+            type="button"
+            class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-teal-700 px-4 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-50"
+            [disabled]="saving"
+            (click)="reviewInvoice()"
+          >
+            <span [innerHTML]="'checkCircle' | purchasesIcon: 'h-3.5 w-3.5'"></span>
+            <span>{{ copy.reviewInvoice }}</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  }
+</div>
+
+@if (leaveOpen) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+      <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div class="flex items-center gap-2 text-amber-700">
+          <span [innerHTML]="'alertTriangle' | purchasesIcon: 'h-5 w-5'"></span>
+          <h3 class="text-base font-bold text-slate-900">{{ copy.cancel }}</h3>
+        </div>
+        <button type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100" (click)="cancelLeave()">
+          <span [innerHTML]="'x' | purchasesIcon: 'h-4 w-4'"></span>
+        </button>
+      </div>
+      <div class="space-y-4 p-5 text-xs text-slate-700">
+        <p>{{ copy.unsavedDesc }}</p>
+        <div class="flex justify-end gap-2 pt-1">
+          <button
+            type="button"
+            class="h-10 rounded-lg border border-slate-200 bg-white px-4 font-semibold text-slate-700 hover:bg-slate-50"
+            (click)="cancelLeave()"
+          >
+            {{ copy.cancel }}
+          </button>
+          <button
+            type="button"
+            class="h-10 rounded-lg bg-amber-600 px-5 font-semibold text-white hover:bg-amber-700"
+            (click)="confirmLeave()"
+          >
+            {{ copy.discardLeave }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

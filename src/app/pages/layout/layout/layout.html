@@ -1,0 +1,11 @@
+<div class="shell" dir="rtl" lang="ar">
+  <app-sidebar [open]="menuOpen()" (closed)="closeMenu()" />
+
+  <div class="body">
+    <app-header [title]="pageTitle()" [menuOpen]="menuOpen()" (menuToggled)="toggleMenu()" />
+
+    <div class="stage">
+      <router-outlet />
+    </div>
+  </div>
+</div>

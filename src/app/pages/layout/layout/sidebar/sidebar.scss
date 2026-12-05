@@ -1,0 +1,176 @@
+:host {
+  display: contents;
+}
+
+.shade {
+  display: none;
+}
+
+.shade.on {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  border: 0;
+  background: rgb(15 23 42 / 40%);
+  cursor: pointer;
+}
+
+.sidebar {
+  display: none;
+  flex-direction: column;
+  width: 16rem;
+  background: #fff;
+  border-inline-end: 1px solid #e2e8f0;
+}
+
+.sidebar.open {
+  display: flex;
+  position: fixed;
+  z-index: 30;
+  inset-block: 0;
+  inset-inline-start: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 4rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  background: #0f766e;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.name {
+  min-width: 0;
+  flex: 1;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.close {
+  font: inherit;
+  cursor: pointer;
+}
+
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #475569;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.nav {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  overflow: auto;
+  padding: 1rem 0.75rem;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.group {
+  margin: 0 0 0.375rem;
+  padding: 0 0.625rem;
+  color: #94a3b8;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.link.on,
+.link.on:hover {
+  background: #0f766e;
+  color: #fff;
+}
+
+.glyph {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+  background-color: currentColor;
+  color: #94a3b8;
+  mask-image: var(--glyph);
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  -webkit-mask-image: var(--glyph);
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+}
+
+.link:hover .glyph {
+  color: #0f172a;
+}
+
+.link.on .glyph,
+.link.on:hover .glyph {
+  color: #fff;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 2px;
+}
+
+@media (min-width: 64rem) {
+  .shade.on {
+    display: none;
+  }
+
+  .sidebar,
+  .sidebar.open {
+    display: flex;
+    position: static;
+  }
+
+  .close {
+    display: none;
+  }
+}

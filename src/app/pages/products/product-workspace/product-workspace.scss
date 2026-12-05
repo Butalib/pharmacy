@@ -1,0 +1,45 @@
+:host {
+  display: block;
+}
+
+/* تقليل بسيط 1–2px عن المسافات الأصلية فقط */
+.workspace-shell {
+  gap: 14px;
+  padding: 14px;
+}
+
+@media (min-width: 640px) {
+  .workspace-shell {
+    padding: 22px;
+  }
+}
+
+.workspace-header {
+  gap: 10px;
+  padding: 14px;
+}
+
+.form-stack {
+  gap: 14px;
+}
+
+.form-section {
+  padding: 18px;
+}
+
+.form-section-head {
+  padding-bottom: 10px;
+}
+
+.form-fields {
+  margin-top: 14px;
+  gap: 14px;
+}
+
+.form-label {
+  margin-bottom: 4px;
+}
+
+.form-actions {
+  gap: 6px;
+}

@@ -1,0 +1,155 @@
+<div class="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-4 p-4 sm:p-6">
+  @if (missing) {
+    <div class="rounded-xl border border-amber-200 bg-amber-50 p-6 text-xs text-amber-900">
+      <p class="font-bold">{{ copy.notFound }}</p>
+      <button
+        type="button"
+        class="mt-3 inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 font-semibold text-slate-700"
+        (click)="backToList()"
+      >
+        <span [innerHTML]="'arrowLeft' | categoriesIcon: 'h-4 w-4'"></span>
+        <span>{{ copy.backToList }}</span>
+      </button>
+    </div>
+  } @else {
+    <div class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          (click)="backToList()"
+        >
+          <span [innerHTML]="'arrowLeft' | categoriesIcon: 'h-4 w-4'"></span>
+          <span>{{ copy.backToList }}</span>
+        </button>
+        <div>
+          <h2 class="text-base font-bold text-slate-900">{{ title() }}</h2>
+          @if (mode !== 'details') {
+            <p class="text-xs text-slate-500">{{ copy.formSubtitle }}</p>
+          }
+        </div>
+      </div>
+      @if (mode === 'details') {
+        <button
+          type="button"
+          class="inline-flex h-10 items-center gap-1.5 rounded-lg bg-teal-700 px-4 text-xs font-semibold text-white hover:bg-teal-800"
+          (click)="openEdit()"
+        >
+          <span [innerHTML]="'pencil' | categoriesIcon: 'h-3.5 w-3.5'"></span>
+          <span>{{ copy.edit }}</span>
+        </button>
+      }
+    </div>
+
+    @if (mode === 'details') {
+      @if (categories.detail(categoryId || ''); as detail) {
+        <section class="rounded-xl border border-slate-200 bg-white p-5">
+          <h3 class="border-b border-slate-100 pb-3 text-sm font-bold text-slate-900">{{ copy.detailsTitle }}</h3>
+          <dl class="mt-3 divide-y divide-slate-100 text-xs">
+            <div class="flex justify-between gap-4 py-2.5">
+              <dt class="text-slate-500">{{ copy.fieldLabelAr }}</dt>
+              <dd class="font-semibold text-slate-900">{{ detail.labelAr }}</dd>
+            </div>
+            <div class="flex justify-between gap-4 py-2.5">
+              <dt class="text-slate-500">{{ copy.fieldValue }}</dt>
+              <dd class="font-semibold text-slate-900">{{ detail.value }}</dd>
+            </div>
+            <div class="flex justify-between gap-4 py-2.5">
+              <dt class="text-slate-500">{{ copy.colProducts }}</dt>
+              <dd class="font-mono font-semibold tabular-nums text-slate-900">{{ detail.productCount }}</dd>
+            </div>
+          </dl>
+        </section>
+      }
+    } @else {
+      <section class="rounded-xl border border-slate-200 bg-white p-5 text-xs">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div>
+            <label class="mb-1.5 block font-semibold text-slate-700" for="cat-value">
+              {{ copy.fieldValue }} <span class="text-red-600">*</span>
+            </label>
+            <input
+              id="cat-value"
+              type="text"
+              [class]="fieldClass(!!categories.formErrors().value)"
+              [value]="categories.formState().value"
+              (input)="patchValue($any($event.target).value)"
+            />
+            @if (categories.formErrors().value; as err) {
+              <p class="mt-1 text-[11px] font-medium text-red-700">{{ err }}</p>
+            }
+          </div>
+          <div>
+            <label class="mb-1.5 block font-semibold text-slate-700" for="cat-label-ar">
+              {{ copy.fieldLabelAr }} <span class="text-red-600">*</span>
+            </label>
+            <input
+              id="cat-label-ar"
+              type="text"
+              dir="rtl"
+              [class]="fieldClass(!!categories.formErrors().labelAr)"
+              [value]="categories.formState().labelAr"
+              (input)="patchLabelAr($any($event.target).value)"
+            />
+            @if (categories.formErrors().labelAr; as err) {
+              <p class="mt-1 text-[11px] font-medium text-red-700">{{ err }}</p>
+            }
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-wrap justify-end gap-2">
+          <button
+            type="button"
+            class="h-10 rounded-lg border border-slate-200 bg-white px-4 font-semibold text-slate-700 hover:bg-slate-50"
+            (click)="resetForm()"
+          >
+            {{ copy.reset }}
+          </button>
+          <button
+            type="button"
+            class="h-10 rounded-lg bg-teal-700 px-5 font-semibold text-white hover:bg-teal-800 disabled:opacity-60"
+            [disabled]="saving"
+            (click)="save()"
+          >
+            {{ saving ? copy.saving : copy.save }}
+          </button>
+        </div>
+      </section>
+    }
+  }
+</div>
+
+@if (leaveOpen) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+      <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div class="flex items-center gap-2 text-amber-700">
+          <span [innerHTML]="'alertTriangle' | categoriesIcon: 'h-5 w-5'"></span>
+          <h3 class="text-base font-bold text-slate-900">{{ copy.title }}</h3>
+        </div>
+        <button type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100" (click)="cancelLeave()">
+          <span [innerHTML]="'x' | categoriesIcon: 'h-4 w-4'"></span>
+        </button>
+      </div>
+      <div class="space-y-4 p-5 text-xs text-slate-700">
+        <p>{{ copy.unsavedDesc }}</p>
+        <div class="flex justify-end gap-2">
+          <button
+            type="button"
+            class="h-10 rounded-lg border border-slate-200 bg-white px-4 font-semibold text-slate-700"
+            (click)="cancelLeave()"
+          >
+            {{ copy.cancel }}
+          </button>
+          <button
+            type="button"
+            class="h-10 rounded-lg border border-red-200 bg-red-50 px-4 font-semibold text-red-700"
+            (click)="confirmLeave()"
+          >
+            {{ copy.discardLeave }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

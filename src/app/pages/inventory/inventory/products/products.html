@@ -1,0 +1,186 @@
+<div class="space-y-4">
+  <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div class="relative flex-1">
+        <span class="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400" [innerHTML]="'search' | inventoryIcon: 'h-4 w-4'"></span>
+        <input
+          type="text"
+          [value]="filters().search"
+          [placeholder]="copy.searchPlaceholder"
+          class="h-10 w-full rounded-lg border border-slate-300 bg-white ps-10 pe-10 text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none"
+          (input)="search($event)"
+        />
+        @if (clearVisible()) {
+          <button
+            type="button"
+            class="absolute end-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            [attr.aria-label]="copy.clearFilters"
+            (click)="cleared.emit()"
+          >
+            <span [innerHTML]="'x' | inventoryIcon: 'h-3.5 w-3.5'"></span>
+          </button>
+        }
+      </div>
+
+      <div class="flex shrink-0 items-center gap-2">
+        @if (clearVisible()) {
+          <span class="text-xs font-semibold text-teal-700">
+            {{ copy.activeFilters }}: <span class="font-mono">{{ activeCount() }}</span>
+          </span>
+        }
+        <button
+          type="button"
+          class="h-10 cursor-pointer rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          (click)="cleared.emit()"
+        >
+          {{ copy.clearFilters }}
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-7">
+      <div>
+        <label class="mb-1 block text-[11px] font-semibold text-slate-500">{{ copy.stockStatus }}</label>
+        <select class="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-800" [value]="filters().stock" (change)="stock($event)">
+          @for (choice of stockChoices; track choice.value) {
+            <option [value]="choice.value">{{ choice.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <label class="mb-1 block text-[11px] font-semibold text-slate-500">{{ copy.expStatus }}</label>
+        <select class="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-800" [value]="filters().exp" (change)="exp($event)">
+          @for (choice of expChoices; track choice.value) {
+            <option [value]="choice.value">{{ choice.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <label class="mb-1 block text-[11px] font-semibold text-slate-500">{{ copy.category }}</label>
+        <select class="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-800" [value]="filters().category" (change)="category($event)">
+          <option value="all">{{ copy.allCategories }}</option>
+          @for (choice of categories(); track choice.value) {
+            <option [value]="choice.value">{{ choice.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <label class="mb-1 block text-[11px] font-semibold text-slate-500">{{ copy.manufacturer }}</label>
+        <select class="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-800" [value]="filters().manufacturer" (change)="manufacturer($event)">
+          <option value="all">{{ copy.allManufacturers }}</option>
+          @for (choice of manufacturers(); track choice.value) {
+            <option [value]="choice.value">{{ choice.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <label class="mb-1 block text-[11px] font-semibold text-slate-500">{{ copy.qtyMin }} / {{ copy.qtyMax }}</label>
+        <div class="flex items-center gap-1">
+          <input type="number" min="0" placeholder="Min" [value]="filters().qtyMin" class="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 font-mono text-xs" (input)="qtyMin($event)" />
+          <input type="number" min="0" placeholder="Max" [value]="filters().qtyMax" class="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 font-mono text-xs" (input)="qtyMax($event)" />
+        </div>
+      </div>
+
+      <div class="col-span-2">
+        <label class="mb-1 block text-[11px] font-semibold text-slate-500">{{ copy.expFrom }} — {{ copy.expTo }}</label>
+        <div class="flex items-center gap-1.5">
+          <input type="date" [value]="filters().expFrom" class="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 font-mono text-xs" (input)="expFrom($event)" />
+          <input type="date" [value]="filters().expTo" class="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 font-mono text-xs" (input)="expTo($event)" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+    @if (rows().length === 0) {
+      <div class="flex flex-col items-center justify-center px-6 py-14 text-center">
+        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+          <span [innerHTML]="'packageX' | inventoryIcon: 'h-6 w-6'"></span>
+        </div>
+        <h3 class="mt-3 text-sm font-bold text-slate-900">{{ copy.noResultsTitle }}</h3>
+        <p class="mt-1 max-w-sm text-xs text-slate-500">{{ copy.noResultsDesc }}</p>
+        <button
+          type="button"
+          class="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          (click)="cleared.emit()"
+        >
+          <span [innerHTML]="'rotateCcw' | inventoryIcon: 'h-3.5 w-3.5'"></span>
+          <span>{{ copy.clearFilters }}</span>
+        </button>
+      </div>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-start text-xs">
+          <thead class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600">
+            <tr>
+              <th class="px-3.5 py-2.5 text-start whitespace-nowrap">{{ copy.colProduct }}</th>
+              <th class="hidden px-3 py-2.5 text-start whitespace-nowrap xl:table-cell">{{ copy.colIngredient }}</th>
+              <th class="hidden px-3 py-2.5 text-start whitespace-nowrap lg:table-cell">{{ copy.colBarcode }}</th>
+              <th class="hidden px-3 py-2.5 text-start whitespace-nowrap md:table-cell">{{ copy.colCategory }}</th>
+              <th class="px-3 py-2.5 text-end whitespace-nowrap">{{ copy.colTotalQty }}</th>
+              <th class="px-3 py-2.5 text-end whitespace-nowrap">{{ copy.colReorder }}</th>
+              <th class="px-3 py-2.5 text-start whitespace-nowrap">{{ copy.colStockStatus }}</th>
+              <th class="px-3 py-2.5 text-start whitespace-nowrap">{{ copy.colNearestExp }}</th>
+              <th class="px-3.5 py-2.5 text-end whitespace-nowrap">{{ copy.colAction }}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (row of rows(); track row.id) {
+              <tr class="transition-colors hover:bg-slate-50">
+                <td class="px-3.5 py-2.5 align-middle">
+                  <div class="font-semibold text-slate-900">{{ row.name }}</div>
+                  <div class="mt-0.5 text-[11px] text-slate-500">
+                    <span class="font-mono">{{ row.code }}</span>
+                    <span aria-hidden="true"> · </span>
+                    <span>{{ row.strength }}</span>
+                    <span aria-hidden="true"> · </span>
+                    <span>{{ row.manufacturer }}</span>
+                  </div>
+                </td>
+                <td class="hidden px-3 py-2.5 align-middle text-slate-600 xl:table-cell">{{ row.ingredient }}</td>
+                <td class="hidden px-3 py-2.5 align-middle font-mono text-[11px] text-slate-500 tabular-nums lg:table-cell">{{ row.barcode }}</td>
+                <td class="hidden px-3 py-2.5 align-middle text-slate-600 md:table-cell">{{ row.category }}</td>
+                <td class="px-3 py-2.5 align-middle text-end font-mono font-bold text-slate-900 tabular-nums">
+                  {{ row.totalQty }}
+                  @if (sellableHint(row)) {
+                    <div class="font-sans text-[10px] font-medium text-red-700">{{ row.sellableQty }} {{ copy.valid }}</div>
+                  }
+                </td>
+                <td class="px-3 py-2.5 align-middle text-end font-mono text-slate-600 tabular-nums">{{ row.reorder }}</td>
+                <td class="px-3 py-2.5 align-middle whitespace-nowrap">
+                  <span class="font-semibold" [class]="row.statusTone">{{ row.statusLabel }}</span>
+                </td>
+                <td class="px-3 py-2.5 align-middle font-mono tabular-nums whitespace-nowrap">
+                  <span [class]="row.expTone">{{ row.nearestExp }}</span>
+                </td>
+                <td class="px-3.5 py-2.5 align-middle text-end whitespace-nowrap">
+                  <div class="inline-flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                      (click)="details.emit(row.id)"
+                    >
+                      <span [innerHTML]="'eye' | inventoryIcon: 'h-3 w-3'"></span>
+                      <span>{{ copy.viewDetails }}</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                      (click)="batches.emit(row.id)"
+                    >
+                      {{ copy.viewBatches }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

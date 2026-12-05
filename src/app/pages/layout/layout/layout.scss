@@ -1,0 +1,39 @@
+:host {
+  display: block;
+  height: 100vh;
+  overflow: hidden;
+  color: #0f172a;
+  background: #f8fafc;
+  font-family: "Cairo", "Plus Jakarta Sans", "Segoe UI", sans-serif;
+}
+
+.shell {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  height: 100%;
+}
+
+.body {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.stage {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.stage > *:not(router-outlet) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}

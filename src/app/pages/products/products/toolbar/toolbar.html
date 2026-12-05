@@ -1,0 +1,94 @@
+<section class="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+    <div class="relative flex-1">
+      <span class="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+        <span [innerHTML]="'search' | productsIcon: 'h-4 w-4'"></span>
+      </span>
+      <input
+        type="text"
+        class="h-10 w-full rounded-lg border border-slate-300 bg-white ps-10 pe-10 text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none"
+        [placeholder]="copy.searchPlaceholder"
+        [value]="filters().search"
+        (input)="patch({ search: $any($event.target).value })"
+      />
+      @if (filters().search) {
+        <button
+          type="button"
+          class="absolute end-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:bg-slate-100"
+          (click)="patch({ search: '' })"
+        >
+          <span [innerHTML]="'x' | productsIcon: 'h-3.5 w-3.5'"></span>
+        </button>
+      }
+    </div>
+    <div class="flex shrink-0 items-center gap-2.5">
+      @if (activeCount() > 0) {
+        <span class="text-xs font-semibold text-teal-700">
+          {{ copy.activeFilters }}: <span class="font-mono">{{ activeCount() }}</span>
+        </span>
+      }
+      <button
+        type="button"
+        class="h-10 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+        (click)="cleared.emit()"
+      >
+        {{ copy.clearAllFilters }}
+      </button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+    <div>
+      <label class="mb-1 block text-[11px] font-semibold text-slate-500">{{ copy.filterCategory }}</label>
+      <select
+        class="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-800"
+        [value]="filters().category"
+        (change)="patch({ category: $any($event.target).value })"
+      >
+        <option value="all">{{ copy.allCategories }}</option>
+        @for (category of categories(); track category.id) {
+          <option [value]="category.value">{{ category.labelAr }}</option>
+        }
+      </select>
+    </div>
+    <div>
+      <label class="mb-1 block text-[11px] font-semibold text-slate-500">{{ copy.filterManufacturer }}</label>
+      <select
+        class="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-800"
+        [value]="filters().manufacturer"
+        (change)="patch({ manufacturer: $any($event.target).value })"
+      >
+        <option value="all">{{ copy.allManufacturers }}</option>
+        @for (item of manufacturers(); track item) {
+          <option [value]="item">{{ item }}</option>
+        }
+      </select>
+    </div>
+    <div>
+      <label class="mb-1 block text-[11px] font-semibold text-slate-500">{{ copy.filterDosageForm }}</label>
+      <select
+        class="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-800"
+        [value]="filters().dosageForm"
+        (change)="patch({ dosageForm: $any($event.target).value })"
+      >
+        <option value="all">{{ copy.allDosageForms }}</option>
+        @for (item of dosageForms(); track item) {
+          <option [value]="item">{{ item }}</option>
+        }
+      </select>
+    </div>
+    <div>
+      <label class="mb-1 block text-[11px] font-semibold text-slate-500">{{ copy.filterStrength }}</label>
+      <select
+        class="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 font-mono text-xs text-slate-800"
+        [value]="filters().strength"
+        (change)="patch({ strength: $any($event.target).value })"
+      >
+        <option value="all" class="font-sans">{{ copy.allStrengths }}</option>
+        @for (item of strengths(); track item) {
+          <option [value]="item">{{ item }}</option>
+        }
+      </select>
+    </div>
+  </div>
+</section>

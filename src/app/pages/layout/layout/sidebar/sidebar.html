@@ -1,0 +1,42 @@
+<button
+  type="button"
+  class="shade"
+  [class.on]="open()"
+  aria-label="إغلاق القائمة"
+  (click)="closeMenu()"
+></button>
+
+<aside class="sidebar" [class.open]="open()" aria-label="القائمة الرئيسية">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">+</span>
+    <span class="name">صيدلية الشفاء كير</span>
+    <button type="button" class="close" aria-label="إغلاق القائمة" (click)="closeMenu()">×</button>
+  </div>
+
+  <nav class="nav">
+    @for (group of groups; track group.label) {
+      <div class="block">
+        <p class="group">{{ group.label }}</p>
+        @for (link of group.links; track link.id) {
+          @if (link.path) {
+            <a
+              class="link"
+              [routerLink]="link.path"
+              routerLinkActive="on"
+              ariaCurrentWhenActive="page"
+              (click)="closeMenu()"
+            >
+              <span class="glyph" [style.--glyph]="glyph(link.icon)"></span>
+              <span>{{ link.label }}</span>
+            </a>
+          } @else {
+            <span class="link">
+              <span class="glyph" [style.--glyph]="glyph(link.icon)"></span>
+              <span>{{ link.label }}</span>
+            </span>
+          }
+        }
+      </div>
+    }
+  </nav>
+</aside>

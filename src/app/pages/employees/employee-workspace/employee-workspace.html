@@ -1,0 +1,767 @@
+<div class="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-4 p-4 sm:p-6">
+  @if (missing) {
+    <div class="rounded-xl border border-amber-200 bg-amber-50 p-6 text-xs text-amber-900">
+      <p class="font-bold">{{ copy.notFound }}</p>
+      <button
+        type="button"
+        class="mt-3 inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 font-semibold text-slate-700"
+        (click)="backToList()"
+      >
+        <span [innerHTML]="'arrowLeft' | employeesIcon: 'h-4 w-4'"></span>
+        <span>{{ copy.backToList }}</span>
+      </button>
+    </div>
+  } @else {
+    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+      <button type="button" class="font-semibold text-teal-800 hover:underline" (click)="backToList()">
+        {{ copy.breadcrumb }}
+      </button>
+      @if (mode === 'details' || mode === 'edit') {
+        <span aria-hidden="true">/</span>
+        @if (mode === 'edit') {
+          <button
+            type="button"
+            class="font-semibold text-slate-700 hover:text-teal-800 hover:underline"
+            (click)="requestLeave('/employees/' + employeeId)"
+          >
+            {{ employeeLabel() }}
+          </button>
+          <span aria-hidden="true">/</span>
+          <span class="font-semibold text-slate-900">{{ copy.formEditTitle }}</span>
+        } @else {
+          <span class="font-semibold text-slate-900">{{ title() }}</span>
+        }
+      }
+      @if (mode === 'create') {
+        <span aria-hidden="true">/</span>
+        <span class="font-semibold text-slate-900">{{ copy.formCreateTitle }}</span>
+      }
+    </nav>
+
+    @if (mode === 'details') {
+      @if (employees.detail(employeeId || ''); as detail) {
+        <section class="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 lg:flex-row lg:items-center lg:justify-between">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-3">
+              <h2 class="text-xl font-bold tracking-tight text-slate-900">{{ detail.nameAr || detail.name }}</h2>
+              <span class="inline-flex items-center gap-1 text-xs font-semibold" [class]="statusTone(detail.status)">
+                <span
+                  [innerHTML]="
+                    (detail.status === 'active' ? 'checkCircle' : 'ban') | employeesIcon: 'h-3.5 w-3.5'
+                  "
+                ></span>
+                {{ statusLabel(detail.status) }}
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <span class="font-mono font-semibold text-slate-700">@{{ detail.username }}</span>
+              <span aria-hidden="true">·</span>
+              <span>{{ copy.accountTypeEmployee }}</span>
+              <span aria-hidden="true">·</span>
+              <span
+                >{{ copy.colCreatedDate }}:
+                <span class="font-mono text-slate-700">{{ employees.formatDate(detail.createdAt) }}</span></span
+              >
+              <span aria-hidden="true">·</span>
+              <span
+                >{{ copy.profileLastLogin }}:
+                <span class="font-mono text-slate-700">{{ employees.formatDate(detail.lastLoginAt) }}</span></span
+              >
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              (click)="openEdit()"
+            >
+              <span [innerHTML]="'pencil' | employeesIcon: 'h-3.5 w-3.5'"></span>
+              <span>{{ copy.edit }}</span>
+            </button>
+            <button
+              type="button"
+              class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              (click)="openResetPassword(detail.id)"
+            >
+              <span [innerHTML]="'keyRound' | employeesIcon: 'h-3.5 w-3.5'"></span>
+              <span>{{ copy.actionResetPwd }}</span>
+            </button>
+            <button
+              type="button"
+              class="inline-flex h-9 items-center gap-1.5 rounded-lg border px-3.5 text-xs font-semibold"
+              [class]="
+                detail.status === 'active'
+                  ? 'border-red-200 bg-white text-red-700 hover:bg-red-50'
+                  : 'border-emerald-200 bg-white text-emerald-700 hover:bg-emerald-50'
+              "
+              (click)="askToggleStatus(detail.id)"
+            >
+              <span
+                [innerHTML]="(detail.status === 'active' ? 'ban' : 'checkCircle') | employeesIcon: 'h-3.5 w-3.5'"
+              ></span>
+              <span>{{ detail.status === 'active' ? copy.actionDeactivate : copy.actionActivate }}</span>
+            </button>
+            <button
+              type="button"
+              class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              (click)="backToList()"
+            >
+              <span [innerHTML]="'arrowLeft' | employeesIcon: 'h-3.5 w-3.5'"></span>
+              <span>{{ copy.backToList }}</span>
+            </button>
+          </div>
+        </section>
+
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <section class="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
+            <h3 class="border-b border-slate-100 pb-3 text-sm font-bold text-slate-900">{{ copy.profilePersonal }}</h3>
+            <dl class="grid grid-cols-1 gap-4 text-xs sm:grid-cols-2">
+              <div class="sm:col-span-2">
+                <dt class="text-[11px] text-slate-500">{{ copy.fieldFullName }}</dt>
+                <dd class="mt-1 font-semibold text-slate-900">{{ detail.nameAr || detail.name }}</dd>
+              </div>
+              <div>
+                <dt class="text-[11px] text-slate-500">{{ copy.fieldPhone }}</dt>
+                <dd class="mt-1 font-mono font-medium tabular-nums text-slate-800">{{ detail.phone || '—' }}</dd>
+              </div>
+              <div>
+                <dt class="text-[11px] text-slate-500">{{ copy.fieldEmail }}</dt>
+                <dd class="mt-1 font-medium text-slate-800">{{ detail.email || '—' }}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
+            <h3 class="border-b border-slate-100 pb-3 text-sm font-bold text-slate-900">{{ copy.profileAccount }}</h3>
+            <dl class="grid grid-cols-1 gap-4 text-xs sm:grid-cols-2">
+              <div>
+                <dt class="text-[11px] text-slate-500">{{ copy.fieldUsername }}</dt>
+                <dd class="mt-1 font-mono font-semibold text-slate-900">@{{ detail.username }}</dd>
+              </div>
+              <div>
+                <dt class="text-[11px] text-slate-500">{{ copy.colStatus }}</dt>
+                <dd class="mt-1">
+                  <span class="inline-flex items-center gap-1 text-xs font-semibold" [class]="statusTone(detail.status)">
+                    {{ statusLabel(detail.status) }}
+                  </span>
+                </dd>
+              </div>
+              <div>
+                <dt class="text-[11px] text-slate-500">{{ copy.colCreatedDate }}</dt>
+                <dd class="mt-1 font-mono tabular-nums text-slate-800">{{ employees.formatDate(detail.createdAt) }}</dd>
+              </div>
+              <div>
+                <dt class="text-[11px] text-slate-500">{{ copy.profileUpdatedAt }}</dt>
+                <dd class="mt-1 font-mono tabular-nums text-slate-800">{{ employees.formatDate(detail.updatedAt) }}</dd>
+              </div>
+              <div>
+                <dt class="text-[11px] text-slate-500">{{ copy.profileLastLogin }}</dt>
+                <dd class="mt-1 font-mono tabular-nums text-slate-800">
+                  {{ employees.formatDate(detail.lastLoginAt) }}
+                </dd>
+              </div>
+              <div>
+                <dt class="text-[11px] text-slate-500">{{ copy.profileCreatedBy }}</dt>
+                <dd class="mt-1 font-medium text-slate-800">
+                  {{ detail.createdByNameAr || detail.createdByName || '—' }}
+                </dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+
+        @if (employees.activitySummary(detail.id); as activity) {
+          <section class="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
+            <div class="border-b border-slate-100 pb-3">
+              <h3 class="text-sm font-bold text-slate-900">{{ copy.profileActivityTitle }}</h3>
+            </div>
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                <div class="text-[11px] font-semibold text-slate-600">{{ copy.activitySales }}</div>
+                <div class="mt-1 font-mono text-lg font-bold tabular-nums text-slate-900">{{ activity.salesCount }}</div>
+              </div>
+              <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                <div class="text-[11px] font-semibold text-slate-600">{{ copy.activityPurchases }}</div>
+                <div class="mt-1 font-mono text-lg font-bold tabular-nums text-slate-900">
+                  {{ activity.purchasesCount }}
+                </div>
+              </div>
+              <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                <div class="text-[11px] font-semibold text-slate-600">{{ copy.activityAdjustments }}</div>
+                <div class="mt-1 font-mono text-lg font-bold tabular-nums text-slate-900">
+                  {{ activity.adjustmentsCount }}
+                </div>
+              </div>
+              <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                <div class="text-[11px] font-semibold text-slate-600">{{ copy.activityPayments }}</div>
+                <div class="mt-1 font-mono text-lg font-bold tabular-nums text-slate-900">
+                  {{ activity.paymentsCount }}
+                </div>
+              </div>
+            </div>
+
+            @if (activity.recentRecords.length === 0) {
+              <p class="py-4 text-center text-xs text-slate-500">{{ copy.profileActivityEmpty }}</p>
+            } @else {
+              <div class="overflow-x-auto rounded-lg border border-slate-200">
+                <table class="w-full border-collapse text-start text-xs">
+                  <thead class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600">
+                    <tr>
+                      <th class="px-3 py-2 text-start">{{ copy.colInvoiceNo }}</th>
+                      <th class="px-3 py-2 text-start">{{ copy.colDateTime }}</th>
+                      <th class="px-3 py-2 text-end">{{ copy.colAmount }}</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 bg-white">
+                    @for (rec of activity.recentRecords; track rec.ref) {
+                      <tr>
+                        <td class="px-3 py-2 font-mono font-semibold text-slate-900">{{ rec.ref }}</td>
+                        <td class="px-3 py-2 font-mono tabular-nums text-slate-600">
+                          {{ employees.formatDate(rec.date) }}
+                        </td>
+                        <td class="px-3 py-2 text-end font-mono tabular-nums text-slate-800">
+                          {{ employees.formatMoney(rec.amount) }}
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </section>
+        }
+      }
+    } @else {
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="text-lg font-bold tracking-tight text-slate-900">{{ title() }}</h2>
+          <p class="mt-0.5 text-xs text-slate-600">{{ copy.formSubtitle }}</p>
+        </div>
+        <button
+          type="button"
+          class="inline-flex h-9 items-center gap-1.5 self-start rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          (click)="backToList()"
+        >
+          <span [innerHTML]="'arrowLeft' | employeesIcon: 'h-3.5 w-3.5'"></span>
+          <span>{{ copy.backToList }}</span>
+        </button>
+      </div>
+
+      <form class="space-y-5" (submit)="$event.preventDefault(); save()">
+        <section class="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
+          <h3 class="border-b border-slate-100 pb-3 text-sm font-bold text-slate-900">{{ copy.secPersonal }}</h3>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+              <label class="mb-1 block text-xs font-semibold text-slate-700" for="emp-name">
+                {{ copy.fieldFullName }} <span class="text-red-600">*</span>
+              </label>
+              <input
+                id="emp-name"
+                type="text"
+                [class]="fieldClass(!!employees.formErrors().name)"
+                [value]="employees.formState().name"
+                (input)="patchName($any($event.target).value)"
+              />
+              @if (employees.formErrors().name; as err) {
+                <p class="mt-1 text-[11px] font-medium text-red-600">{{ err }}</p>
+              }
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-semibold text-slate-700" for="emp-phone">{{ copy.fieldPhone }}</label>
+              <input
+                id="emp-phone"
+                type="tel"
+                class="font-mono"
+                [class]="fieldClass(!!employees.formErrors().phone)"
+                [value]="employees.formState().phone"
+                placeholder="01001234567"
+                (input)="patchPhone($any($event.target).value)"
+              />
+              @if (employees.formErrors().phone; as err) {
+                <p class="mt-1 text-[11px] font-medium text-red-600">{{ err }}</p>
+              }
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-semibold text-slate-700" for="emp-email">{{ copy.fieldEmail }}</label>
+              <input
+                id="emp-email"
+                type="email"
+                [class]="fieldClass(!!employees.formErrors().email)"
+                [value]="employees.formState().email"
+                placeholder="name@alshifacare.eg"
+                (input)="patchEmail($any($event.target).value)"
+              />
+              @if (employees.formErrors().email; as err) {
+                <p class="mt-1 text-[11px] font-medium text-red-600">{{ err }}</p>
+              }
+            </div>
+          </div>
+        </section>
+
+        <section class="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
+          <h3 class="border-b border-slate-100 pb-3 text-sm font-bold text-slate-900">{{ copy.secAccount }}</h3>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label class="mb-1 block text-xs font-semibold text-slate-700" for="emp-username">
+                {{ copy.fieldUsername }} <span class="text-red-600">*</span>
+              </label>
+              <input
+                id="emp-username"
+                type="text"
+                class="font-mono"
+                [class]="fieldClass(!!employees.formErrors().username)"
+                [value]="employees.formState().username"
+                placeholder="ahmed.salem"
+                (input)="patchUsername($any($event.target).value)"
+              />
+              @if (employees.formErrors().username; as err) {
+                <p class="mt-1 text-[11px] font-medium text-red-600">{{ err }}</p>
+              }
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-semibold text-slate-700" for="emp-status">{{
+                copy.fieldStatus
+              }}</label>
+              <select
+                id="emp-status"
+                class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+                [value]="employees.formState().status"
+                (change)="patchStatus($any($event.target).value)"
+              >
+                <option value="active">{{ copy.statusActive }}</option>
+                <option value="inactive">{{ copy.statusInactive }}</option>
+              </select>
+            </div>
+
+            @if (mode === 'create') {
+              <div>
+                <label class="mb-1 block text-xs font-semibold text-slate-700" for="emp-password">
+                  {{ copy.fieldPassword }} <span class="text-red-600">*</span>
+                </label>
+                <div class="relative">
+                  <input
+                    id="emp-password"
+                    [type]="employees.passwordVisible() ? 'text' : 'password'"
+                    autocomplete="new-password"
+                    class="pe-10"
+                    [class]="fieldClass(!!employees.formErrors().password)"
+                    [value]="employees.formState().password"
+                    (input)="patchPassword($any($event.target).value)"
+                  />
+                  <button
+                    type="button"
+                    class="absolute end-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100"
+                    [attr.aria-label]="employees.passwordVisible() ? copy.hidePassword : copy.showPassword"
+                    (click)="employees.togglePasswordVisibility()"
+                  >
+                    <span
+                      [innerHTML]="
+                        (employees.passwordVisible() ? 'eyeOff' : 'eye') | employeesIcon: 'h-4 w-4'
+                      "
+                    ></span>
+                  </button>
+                </div>
+                @if (employees.formErrors().password; as err) {
+                  <p class="mt-1 text-[11px] font-medium text-red-600">{{ err }}</p>
+                }
+              </div>
+
+              <div>
+                <label class="mb-1 block text-xs font-semibold text-slate-700" for="emp-confirm">
+                  {{ copy.fieldConfirmPassword }} <span class="text-red-600">*</span>
+                </label>
+                <div class="relative">
+                  <input
+                    id="emp-confirm"
+                    [type]="employees.confirmPasswordVisible() ? 'text' : 'password'"
+                    autocomplete="new-password"
+                    class="pe-10"
+                    [class]="fieldClass(!!employees.formErrors().confirmPassword)"
+                    [value]="employees.formState().confirmPassword"
+                    (input)="patchConfirmPassword($any($event.target).value)"
+                  />
+                  <button
+                    type="button"
+                    class="absolute end-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100"
+                    [attr.aria-label]="employees.confirmPasswordVisible() ? copy.hidePassword : copy.showPassword"
+                    (click)="employees.toggleConfirmPasswordVisibility()"
+                  >
+                    <span
+                      [innerHTML]="
+                        (employees.confirmPasswordVisible() ? 'eyeOff' : 'eye') | employeesIcon: 'h-4 w-4'
+                      "
+                    ></span>
+                  </button>
+                </div>
+                @if (employees.formErrors().confirmPassword; as err) {
+                  <p class="mt-1 text-[11px] font-medium text-red-600">{{ err }}</p>
+                }
+              </div>
+
+              <div class="sm:col-span-2 rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-1.5">
+                <div class="text-[11px] font-semibold text-slate-700">{{ copy.pwdStrengthTitle }}</div>
+                <div class="grid grid-cols-1 gap-1 sm:grid-cols-2">
+                  <div class="flex items-center gap-1.5 text-[11px]" [class]="strengthItemClass(strengthChecks().minLength)">
+                    <span
+                      [innerHTML]="
+                        (strengthChecks().minLength ? 'checkCircle' : 'alertCircle') | employeesIcon: 'h-3.5 w-3.5'
+                      "
+                    ></span>
+                    <span>{{ copy.pwdReqLen }}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 text-[11px]" [class]="strengthItemClass(strengthChecks().hasUpper)">
+                    <span
+                      [innerHTML]="
+                        (strengthChecks().hasUpper ? 'checkCircle' : 'alertCircle') | employeesIcon: 'h-3.5 w-3.5'
+                      "
+                    ></span>
+                    <span>{{ copy.pwdReqUpper }}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 text-[11px]" [class]="strengthItemClass(strengthChecks().hasLower)">
+                    <span
+                      [innerHTML]="
+                        (strengthChecks().hasLower ? 'checkCircle' : 'alertCircle') | employeesIcon: 'h-3.5 w-3.5'
+                      "
+                    ></span>
+                    <span>{{ copy.pwdReqLower }}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 text-[11px]" [class]="strengthItemClass(strengthChecks().hasNumber)">
+                    <span
+                      [innerHTML]="
+                        (strengthChecks().hasNumber ? 'checkCircle' : 'alertCircle') | employeesIcon: 'h-3.5 w-3.5'
+                      "
+                    ></span>
+                    <span>{{ copy.pwdReqNum }}</span>
+                  </div>
+                </div>
+              </div>
+            } @else {
+              <div
+                class="sm:col-span-2 flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs text-slate-700"
+              >
+                <span [innerHTML]="'lock' | employeesIcon: 'mt-0.5 h-4 w-4 shrink-0 text-slate-500'"></span>
+                <div class="flex flex-1 flex-wrap items-center justify-between gap-2">
+                  <span>{{ copy.editPwdNote }}</span>
+                  <button
+                    type="button"
+                    class="whitespace-nowrap font-semibold text-teal-800 hover:underline"
+                    (click)="openResetPassword(employeeId || '')"
+                  >
+                    {{ copy.actionResetPwd }}
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+
+        <section class="space-y-2 rounded-xl border border-slate-200 bg-white p-5">
+          <h3 class="text-sm font-bold text-slate-900">{{ copy.secConfig }}</h3>
+          <p class="text-xs leading-relaxed text-slate-600">{{ copy.configMvpNote }}</p>
+        </section>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3.5">
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              class="h-9 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              (click)="backToList()"
+            >
+              {{ copy.cancel }}
+            </button>
+            <button
+              type="button"
+              class="h-9 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              (click)="askResetDraft()"
+            >
+              {{ copy.btnResetForm }}
+            </button>
+          </div>
+          <button
+            type="submit"
+            class="inline-flex h-9 items-center gap-2 rounded-lg bg-teal-700 px-5 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-60"
+            [disabled]="saving"
+          >
+            <span [innerHTML]="(mode === 'edit' ? 'checkCircle' : 'userPlus') | employeesIcon: 'h-3.5 w-3.5'"></span>
+            <span>{{ mode === 'edit' ? copy.btnSaveChanges : copy.btnCreate }}</span>
+          </button>
+        </div>
+      </form>
+    }
+  }
+</div>
+
+@if (leaveOpen) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xl">
+      <div class="flex items-start gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-700">
+          <span [innerHTML]="'alertTriangle' | employeesIcon: 'h-5 w-5'"></span>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">{{ copy.cancel }}</h3>
+          <p class="mt-1 text-xs text-slate-600">{{ copy.unsavedDesc }}</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button
+          type="button"
+          class="h-9 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700"
+          (click)="cancelLeave()"
+        >
+          {{ copy.cancel }}
+        </button>
+        <button
+          type="button"
+          class="h-9 rounded-lg bg-red-600 px-3.5 text-xs font-semibold text-white hover:bg-red-700"
+          (click)="confirmLeave()"
+        >
+          {{ copy.discardLeave }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (resetFormOpen) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xl">
+      <div class="flex items-start gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-700">
+          <span [innerHTML]="'alertTriangle' | employeesIcon: 'h-5 w-5'"></span>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">{{ copy.resetConfirmTitle }}</h3>
+          <p class="mt-1 text-xs text-slate-600">{{ copy.resetConfirmDesc }}</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button
+          type="button"
+          class="h-9 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700"
+          (click)="cancelResetDraft()"
+        >
+          {{ copy.cancel }}
+        </button>
+        <button
+          type="button"
+          class="h-9 rounded-lg bg-slate-900 px-3.5 text-xs font-semibold text-white hover:bg-slate-800"
+          (click)="confirmResetDraft()"
+        >
+          {{ copy.btnResetForm }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (resetTargetId) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xl">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">{{ copy.resetPwdTitle }}</h3>
+          <p class="mt-0.5 text-xs text-slate-600">
+            {{ resetTargetLabel() }} · <span class="font-mono">@{{ resetTargetUsername() }}</span>
+          </p>
+        </div>
+        <button type="button" class="rounded-md p-1 text-slate-400 hover:bg-slate-100" (click)="closeResetPassword()">
+          <span [innerHTML]="'x' | employeesIcon: 'h-4 w-4'"></span>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600">{{ copy.resetPwdDesc }}</p>
+      <div class="space-y-3.5">
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-700" for="emp-reset-new">{{
+            copy.newPwdLabel
+          }}</label>
+          <div class="relative">
+            <input
+              id="emp-reset-new"
+              [type]="employees.resetPasswordForm().showNew ? 'text' : 'password'"
+              autocomplete="new-password"
+              class="h-9 w-full rounded-lg border bg-white px-3 pe-9 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+              [class]="employees.resetPasswordErrors().newPassword ? 'border-red-500' : 'border-slate-300'"
+              [value]="employees.resetPasswordForm().newPassword"
+              (input)="employees.patchResetPassword({ newPassword: $any($event.target).value })"
+            />
+            <button
+              type="button"
+              class="absolute end-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-slate-500 hover:bg-slate-100"
+              (click)="
+                employees.patchResetPassword({ showNew: !employees.resetPasswordForm().showNew })
+              "
+            >
+              <span
+                [innerHTML]="
+                  (employees.resetPasswordForm().showNew ? 'eyeOff' : 'eye') | employeesIcon: 'h-3.5 w-3.5'
+                "
+              ></span>
+            </button>
+          </div>
+          @if (employees.resetPasswordErrors().newPassword; as err) {
+            <p class="mt-1 text-[11px] font-medium text-red-600">{{ err }}</p>
+          }
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-700" for="emp-reset-confirm">{{
+            copy.confirmNewPwdLabel
+          }}</label>
+          <div class="relative">
+            <input
+              id="emp-reset-confirm"
+              [type]="employees.resetPasswordForm().showConfirm ? 'text' : 'password'"
+              autocomplete="new-password"
+              class="h-9 w-full rounded-lg border bg-white px-3 pe-9 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+              [class]="employees.resetPasswordErrors().confirmPassword ? 'border-red-500' : 'border-slate-300'"
+              [value]="employees.resetPasswordForm().confirmPassword"
+              (input)="employees.patchResetPassword({ confirmPassword: $any($event.target).value })"
+            />
+            <button
+              type="button"
+              class="absolute end-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-slate-500 hover:bg-slate-100"
+              (click)="
+                employees.patchResetPassword({
+                  showConfirm: !employees.resetPasswordForm().showConfirm,
+                })
+              "
+            >
+              <span
+                [innerHTML]="
+                  (employees.resetPasswordForm().showConfirm ? 'eyeOff' : 'eye') | employeesIcon: 'h-3.5 w-3.5'
+                "
+              ></span>
+            </button>
+          </div>
+          @if (employees.resetPasswordErrors().confirmPassword; as err) {
+            <p class="mt-1 text-[11px] font-medium text-red-600">{{ err }}</p>
+          }
+        </div>
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-1.5">
+          <div class="text-[11px] font-semibold text-slate-700">{{ copy.pwdStrengthTitle }}</div>
+          <div class="grid grid-cols-1 gap-1 sm:grid-cols-2">
+            <div
+              class="flex items-center gap-1.5 text-[11px]"
+              [class]="strengthItemClass(resetStrengthChecks().minLength)"
+            >
+              <span
+                [innerHTML]="
+                  (resetStrengthChecks().minLength ? 'checkCircle' : 'alertCircle') | employeesIcon: 'h-3.5 w-3.5'
+                "
+              ></span>
+              <span>{{ copy.pwdReqLen }}</span>
+            </div>
+            <div
+              class="flex items-center gap-1.5 text-[11px]"
+              [class]="strengthItemClass(resetStrengthChecks().hasUpper)"
+            >
+              <span
+                [innerHTML]="
+                  (resetStrengthChecks().hasUpper ? 'checkCircle' : 'alertCircle') | employeesIcon: 'h-3.5 w-3.5'
+                "
+              ></span>
+              <span>{{ copy.pwdReqUpper }}</span>
+            </div>
+            <div
+              class="flex items-center gap-1.5 text-[11px]"
+              [class]="strengthItemClass(resetStrengthChecks().hasLower)"
+            >
+              <span
+                [innerHTML]="
+                  (resetStrengthChecks().hasLower ? 'checkCircle' : 'alertCircle') | employeesIcon: 'h-3.5 w-3.5'
+                "
+              ></span>
+              <span>{{ copy.pwdReqLower }}</span>
+            </div>
+            <div
+              class="flex items-center gap-1.5 text-[11px]"
+              [class]="strengthItemClass(resetStrengthChecks().hasNumber)"
+            >
+              <span
+                [innerHTML]="
+                  (resetStrengthChecks().hasNumber ? 'checkCircle' : 'alertCircle') | employeesIcon: 'h-3.5 w-3.5'
+                "
+              ></span>
+              <span>{{ copy.pwdReqNum }}</span>
+            </div>
+          </div>
+        </div>
+        <label
+          class="flex cursor-pointer items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900"
+        >
+          <input
+            type="checkbox"
+            class="mt-0.5 h-4 w-4 rounded border-amber-400 text-teal-700"
+            [checked]="employees.resetPasswordForm().confirmed"
+            (change)="employees.patchResetPassword({ confirmed: $any($event.target).checked })"
+          />
+          <span>{{ copy.resetPwdExplicitCheck }}</span>
+        </label>
+        @if (actionError) {
+          <p class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{{ actionError }}</p>
+        }
+        <div class="flex justify-end gap-2 pt-1">
+          <button
+            type="button"
+            class="h-9 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700"
+            (click)="closeResetPassword()"
+          >
+            {{ copy.cancel }}
+          </button>
+          <button
+            type="button"
+            class="h-9 rounded-lg bg-teal-700 px-4 text-xs font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
+            [disabled]="!employees.resetPasswordForm().confirmed"
+            (click)="applyResetPassword()"
+          >
+            {{ copy.resetPwdApplyBtn }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+@if (statusTargetId) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xl">
+      <div class="flex items-start gap-3">
+        <div
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+          [class]="statusTargetIsActive() ? 'bg-red-50 text-red-600' : 'bg-emerald-50 text-emerald-700'"
+        >
+          <span [innerHTML]="(statusTargetIsActive() ? 'ban' : 'checkCircle') | employeesIcon: 'h-5 w-5'"></span>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">
+            {{ statusTargetIsActive() ? copy.deactivateModalTitle : copy.activateModalTitle }}
+          </h3>
+          <p class="mt-1 text-xs font-semibold text-slate-800">
+            {{ employees.labelFor(statusTargetId) }}
+            (<span class="font-mono">(@{{ employees.detail(statusTargetId)?.username }})</span>
+          </p>
+          <p class="mt-1 text-xs text-slate-600">
+            {{ statusTargetIsActive() ? copy.deactivateModalDesc : copy.activateModalDesc }}
+          </p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button
+          type="button"
+          class="h-9 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700"
+          (click)="cancelToggleStatus()"
+        >
+          {{ copy.cancel }}
+        </button>
+        <button
+          type="button"
+          class="h-9 rounded-lg px-4 text-xs font-semibold text-white"
+          [class]="statusTargetIsActive() ? 'bg-red-600 hover:bg-red-700' : 'bg-emerald-700 hover:bg-emerald-800'"
+          (click)="confirmToggleStatus()"
+        >
+          {{ statusTargetIsActive() ? copy.confirmDeactivateBtn : copy.confirmActivateBtn }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
