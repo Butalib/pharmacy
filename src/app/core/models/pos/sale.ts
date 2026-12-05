@@ -110,7 +110,7 @@ export interface CompletedSale {
 export const quickCashAmounts = [50, 100, 200, 500, 1000] as const;
 
 export const pharmacyReceipt = {
-  name: 'صيدلية الشفاء كير',
+  name: 'تست',
   address: '٤٢ شارع عباس العقاد، مدينة نصر، القاهرة، مصر',
   phone: '+20 2 2401 8890',
 };

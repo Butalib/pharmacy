@@ -38,7 +38,7 @@ export const PHARMACY_VERSION = 'v1.0.0';
 
 const ENGLISH_COPY: LoginCopy = {
   language: 'en',
-  pharmacyName: 'Al-Shifa Care Pharmacy',
+  pharmacyName: 'تست',
   welcomeHeading: 'Welcome Back',
   welcomeSub: 'Sign in to access your pharmacy management system.',
   identifierLabel: 'Username or Email',
@@ -72,7 +72,7 @@ const ENGLISH_COPY: LoginCopy = {
 
 const ARABIC_COPY: LoginCopy = {
   language: 'ar',
-  pharmacyName: 'صيدلية الشفاء كير',
+  pharmacyName: 'تست',
   welcomeHeading: 'مرحباً بعودتك',
   welcomeSub: 'قم بتسجيل الدخول للوصول إلى نظام إدارة الصيدلية.',
   identifierLabel: 'اسم المستخدم أو البريد الإلكتروني',

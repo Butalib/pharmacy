@@ -1,18 +1,14 @@
-# Nested purchases routes + slash title
+# Rename pharmacy brand to تست
 
 ## Request
-Put purchases and returns under nested child routes with one shell header titled `إدارة المشتريات / إدارة المرتجعات` instead of stacking separate page titles.
+Remove any pharmacy brand name and replace it with `تست`.
 
 ## Files
-- `pages/purchases/purchases-shell/*` — shared shell (title, actions, sub-nav, outlet)
-- `pages/purchases/purchases-module.ts` — nest `''` and `returns` under shell
-- `pages/purchases/purchases/*` — strip duplicate header/sub-nav
-- `pages/purchases/purchase-returns/*` — strip duplicate header/sub-nav
-- `core/models/purchases/copy.ts` — retTitle = إدارة المرتجعات
+- `src/index.html` — document title
+- `src/app/pages/layout/layout/sidebar/sidebar.html` — sidebar brand
+- `src/app/core/models/auth/login-copy.ts` — login pharmacyName (en/ar)
+- `src/app/core/models/pos/sale.ts` — receipt pharmacy name
 
 ## Steps
-1. Shell with slash title + create/export + sub-nav + router-outlet
-2. Child routes: `''` → Purchases, `returns` → PurchaseReturns
-3. Keep `new` / `:id` / `:id/edit` as siblings of the shell
-4. Remove stacked headers from list and returns pages
-5. Build verify
+1. Replace `Al-Shifa Care Pharmacy` / `صيدلية الشفاء كير` with `تست` in the four places above
+2. Leave generic copy that says «الصيدلية» as a system word, not a brand
