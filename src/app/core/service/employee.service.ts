@@ -64,6 +64,10 @@ export class EmployeeService {
   });
   readonly kpis = computed(() => this.toKpis());
 
+  allEmployees(): readonly Employee[] {
+    return this.employees();
+  }
+
   setSearch(value: string): void {
     this.search.set(value);
     this.page.set(1);
@@ -156,6 +160,7 @@ export class EmployeeService {
   }
 
   save(): Employee {
+    this.requireOwner();
     const draft = this.normalized(this.form());
     const editingId = this.editId();
     const errors = this.validate(draft, editingId);
@@ -171,6 +176,7 @@ export class EmployeeService {
   }
 
   setStatus(id: string, status: EmployeeStatus): Employee {
+    this.requireOwner();
     const previous = this.requireManaged(id);
     const updated: Employee = {
       ...previous,
@@ -192,6 +198,7 @@ export class EmployeeService {
   }
 
   applyResetPassword(id: string): void {
+    this.requireOwner();
     this.requireManaged(id);
     const draft = this.resetForm();
     const errors = this.validateReset(draft);
@@ -210,6 +217,7 @@ export class EmployeeService {
   }
 
   remove(id: string): void {
+    this.requireOwner();
     this.requireManaged(id);
     if (this.history.salesForEmployee(id).length > 0) {
       throw new Error(employeesCopy.errDeleteHistory);
@@ -371,6 +379,11 @@ export class EmployeeService {
 
   private find(id: string): Employee | undefined {
     return this.employees().find((item) => item.id === id);
+  }
+
+  private requireOwner(): void {
+    if (this.auth.isOwner()) return;
+    throw new Error(employeesCopy.errOwnerOnly);
   }
 
   private requireManaged(id: string): Employee {

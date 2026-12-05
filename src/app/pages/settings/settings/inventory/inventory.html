@@ -1,0 +1,180 @@
+<form novalidate class="bg-white">
+  <div class="border-b border-slate-200 px-5 py-4">
+    <h2 class="text-sm font-bold text-slate-900">{{ sectionTitle() }}</h2>
+    <p class="mt-0.5 text-xs text-slate-500">{{ copy.inventoryIntro }}</p>
+  </div>
+
+  <div class="space-y-6 p-5">
+    <div class="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-900">
+      <span class="mt-0.5 shrink-0 text-emerald-700" [innerHTML]="'lock' | settingsIcon: 'h-4 w-4'"></span>
+      <div>
+        <div class="font-bold">{{ copy.negativeStockLockedTitle }}</div>
+        <p class="mt-0.5 text-[11px] text-emerald-800">{{ copy.negativeStockLockedDesc }}</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="space-y-3">
+        <h3 class="text-xs font-bold text-slate-800">{{ copy.reorderGroupTitle }}</h3>
+
+        <label class="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 transition-colors hover:bg-slate-50/70 cursor-pointer">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold text-slate-900">{{ copy.lowStockAlertsEnabled }}</div>
+          </div>
+          <div class="relative mt-0.5 inline-flex shrink-0 items-center">
+            <input type="checkbox" class="peer sr-only" [checked]="draft().lowStockAlertsEnabled" (change)="toggle('lowStockAlertsEnabled', $any($event.target).checked)" />
+            <div class="h-5 w-9 rounded-full bg-slate-300 transition-colors peer-checked:bg-teal-700 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-600/30"></div>
+            <div class="pointer-events-none absolute start-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-xs transition-transform peer-checked:translate-x-4 rtl:peer-checked:-translate-x-4"></div>
+          </div>
+        </label>
+
+        <label class="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 transition-colors hover:bg-slate-50/70 cursor-pointer">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold text-slate-900">{{ copy.productSpecificReorder }}</div>
+          </div>
+          <div class="relative mt-0.5 inline-flex shrink-0 items-center">
+            <input type="checkbox" class="peer sr-only" [checked]="draft().allowProductSpecificReorderLevels" (change)="toggle('allowProductSpecificReorderLevels', $any($event.target).checked)" />
+            <div class="h-5 w-9 rounded-full bg-slate-300 transition-colors peer-checked:bg-teal-700 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-600/30"></div>
+            <div class="pointer-events-none absolute start-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-xs transition-transform peer-checked:translate-x-4 rtl:peer-checked:-translate-x-4"></div>
+          </div>
+        </label>
+
+        <div>
+          <label for="set-def-reorder" class="mb-1 block text-xs font-semibold text-slate-700">{{ copy.defaultReorderLabel }}</label>
+          <input
+            id="set-def-reorder"
+            type="number"
+            min="0"
+            step="1"
+            class="h-9 w-full rounded-lg border bg-white px-3 font-mono text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+            [class.border-red-500]="errors()['defaultReorderLevel']"
+            [class.border-slate-300]="!errors()['defaultReorderLevel']"
+            [value]="draft().defaultReorderLevel"
+            (input)="setInteger('defaultReorderLevel', $any($event.target).value)"
+          />
+          @if (errors()['defaultReorderLevel']) {
+            <p class="mt-1 text-[11px] font-medium text-red-600">{{ errors()['defaultReorderLevel'] }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <h3 class="text-xs font-bold text-slate-800">{{ copy.expiryGroupTitle }}</h3>
+
+        <label class="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 transition-colors hover:bg-slate-50/70 cursor-pointer">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold text-slate-900">{{ copy.expAlertsEnabled }}</div>
+          </div>
+          <div class="relative mt-0.5 inline-flex shrink-0 items-center">
+            <input type="checkbox" class="peer sr-only" [checked]="draft().expirationAlertsEnabled" (change)="toggle('expirationAlertsEnabled', $any($event.target).checked)" />
+            <div class="h-5 w-9 rounded-full bg-slate-300 transition-colors peer-checked:bg-teal-700 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-600/30"></div>
+            <div class="pointer-events-none absolute start-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-xs transition-transform peer-checked:translate-x-4 rtl:peer-checked:-translate-x-4"></div>
+          </div>
+        </label>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="set-exp-d30" class="mb-1 block text-[11px] font-semibold text-slate-700">{{ copy.expTier1 }}</label>
+            <input
+              id="set-exp-d30"
+              type="number"
+              min="1"
+              step="1"
+              class="h-9 w-full rounded-lg border bg-white px-2.5 font-mono text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+              [class.border-red-500]="errors()['d30']"
+              [class.border-slate-300]="!errors()['d30']"
+              [value]="draft().d30"
+              (input)="setInteger('d30', $any($event.target).value)"
+            />
+            @if (errors()['d30']) {
+              <p class="mt-1 text-[11px] font-medium text-red-600">{{ errors()['d30'] }}</p>
+            }
+          </div>
+          <div>
+            <label for="set-exp-d60" class="mb-1 block text-[11px] font-semibold text-slate-700">{{ copy.expTier2 }}</label>
+            <input
+              id="set-exp-d60"
+              type="number"
+              min="2"
+              step="1"
+              class="h-9 w-full rounded-lg border bg-white px-2.5 font-mono text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+              [class.border-red-500]="errors()['d60']"
+              [class.border-slate-300]="!errors()['d60']"
+              [value]="draft().d60"
+              (input)="setInteger('d60', $any($event.target).value)"
+            />
+            @if (errors()['d60']) {
+              <p class="mt-1 text-[11px] font-medium text-red-600">{{ errors()['d60'] }}</p>
+            }
+          </div>
+          <div>
+            <label for="set-exp-d90" class="mb-1 block text-[11px] font-semibold text-slate-700">{{ copy.expTier3 }}</label>
+            <input
+              id="set-exp-d90"
+              type="number"
+              min="3"
+              step="1"
+              class="h-9 w-full rounded-lg border bg-white px-2.5 font-mono text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+              [class.border-red-500]="errors()['d90']"
+              [class.border-slate-300]="!errors()['d90']"
+              [value]="draft().d90"
+              (input)="setInteger('d90', $any($event.target).value)"
+            />
+            @if (errors()['d90']) {
+              <p class="mt-1 text-[11px] font-medium text-red-600">{{ errors()['d90'] }}</p>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-2.5">
+      <h3 class="text-xs font-bold text-slate-800">{{ copy.monitoringTogglesTitle }}</h3>
+      <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <label class="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 transition-colors hover:bg-slate-50/70 cursor-pointer">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold text-slate-900">{{ copy.notifyLowStock }}</div>
+          </div>
+          <div class="relative mt-0.5 inline-flex shrink-0 items-center">
+            <input type="checkbox" class="peer sr-only" [checked]="draft().notifyLowStock" (change)="toggle('notifyLowStock', $any($event.target).checked)" />
+            <div class="h-5 w-9 rounded-full bg-slate-300 transition-colors peer-checked:bg-teal-700 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-600/30"></div>
+            <div class="pointer-events-none absolute start-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-xs transition-transform peer-checked:translate-x-4 rtl:peer-checked:-translate-x-4"></div>
+          </div>
+        </label>
+
+        <label class="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 transition-colors hover:bg-slate-50/70 cursor-pointer">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold text-slate-900">{{ copy.notifyOutOfStock }}</div>
+          </div>
+          <div class="relative mt-0.5 inline-flex shrink-0 items-center">
+            <input type="checkbox" class="peer sr-only" [checked]="draft().notifyOutOfStock" (change)="toggle('notifyOutOfStock', $any($event.target).checked)" />
+            <div class="h-5 w-9 rounded-full bg-slate-300 transition-colors peer-checked:bg-teal-700 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-600/30"></div>
+            <div class="pointer-events-none absolute start-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-xs transition-transform peer-checked:translate-x-4 rtl:peer-checked:-translate-x-4"></div>
+          </div>
+        </label>
+
+        <label class="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 transition-colors hover:bg-slate-50/70 cursor-pointer">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold text-slate-900">{{ copy.notifyExpired }}</div>
+          </div>
+          <div class="relative mt-0.5 inline-flex shrink-0 items-center">
+            <input type="checkbox" class="peer sr-only" [checked]="draft().notifyExpired" (change)="toggle('notifyExpired', $any($event.target).checked)" />
+            <div class="h-5 w-9 rounded-full bg-slate-300 transition-colors peer-checked:bg-teal-700 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-600/30"></div>
+            <div class="pointer-events-none absolute start-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-xs transition-transform peer-checked:translate-x-4 rtl:peer-checked:-translate-x-4"></div>
+          </div>
+        </label>
+
+        <label class="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 transition-colors hover:bg-slate-50/70 cursor-pointer">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold text-slate-900">{{ copy.notifyNearExpiry }}</div>
+          </div>
+          <div class="relative mt-0.5 inline-flex shrink-0 items-center">
+            <input type="checkbox" class="peer sr-only" [checked]="draft().notifyNearExpiration" (change)="toggle('notifyNearExpiration', $any($event.target).checked)" />
+            <div class="h-5 w-9 rounded-full bg-slate-300 transition-colors peer-checked:bg-teal-700 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-600/30"></div>
+            <div class="pointer-events-none absolute start-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-xs transition-transform peer-checked:translate-x-4 rtl:peer-checked:-translate-x-4"></div>
+          </div>
+        </label>
+      </div>
+    </div>
+  </div>
+</form>

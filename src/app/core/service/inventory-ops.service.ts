@@ -30,6 +30,7 @@ import {
 } from '../models/inventory/stock-count';
 import { createSeedStockCounts } from '../models/inventory/stock-count-seed';
 import { PharmacyProduct, ProductBatch } from '../models/pos/product';
+import { PermissionService } from './permission.service';
 import { PosCalculations } from './pos-calculations.service';
 import { PosService } from './pos.service';
 
@@ -37,6 +38,7 @@ import { PosService } from './pos.service';
 export class InventoryOpsService {
   private readonly pos = inject(PosService);
   private readonly calc = inject(PosCalculations);
+  private readonly permissions = inject(PermissionService);
   private readonly movements = signal<StockMovement[]>(createSeedMovements());
   private readonly adjustments = signal<StockAdjustment[]>(createSeedAdjustments());
   private readonly counts = signal<StockCountSession[]>(createSeedStockCounts());
@@ -62,6 +64,10 @@ export class InventoryOpsService {
   readonly adjustmentRows = computed(() => this.adjustments().map((row) => this.toAdjustmentRow(row)));
   readonly adjustmentProducts = computed(() => this.productOptions());
   readonly adjustmentBatches = computed(() => this.batchOptions(this.adjForm().productId));
+
+  allMovements(): readonly StockMovement[] {
+    return this.movements();
+  }
 
   patchMovementFilter(patch: MovementFilterPatch): void {
     this.movFilters.update((current) => ({ ...current, ...patch }));
@@ -134,9 +140,14 @@ export class InventoryOpsService {
   }
 
   approveAdjustment(id: string): void {
+    if (!this.canApproveAdjustments()) return;
     this.adjustments.update((list) =>
       list.map((row) => (row.adjustmentId === id ? { ...row, status: 'approved', approvedByNameAr: 'د. عمر حسن' } : row)),
     );
+  }
+
+  canApproveAdjustments(): boolean {
+    return this.permissions.can('canApproveAdjustment');
   }
 
   private filteredMovements(): StockMovement[] {
@@ -294,7 +305,7 @@ export class InventoryOpsService {
       notes: row.notes,
       statusLabel: row.status === 'approved' ? inventoryCopy.adjApproved : inventoryCopy.adjPending,
       statusTone: row.status === 'approved' ? 'text-emerald-700' : 'text-amber-700',
-      canApprove: row.status === 'pending',
+      canApprove: row.status === 'pending' && this.canApproveAdjustments(),
     };
   }
 

@@ -12,6 +12,8 @@ export class SuppliersTable {
   readonly rows = input.required<readonly SupplierRow[]>();
   readonly pager = input.required<SupplierPager>();
   readonly hasSearch = input(false);
+  readonly canCreate = input(false);
+  readonly canEdit = input(false);
   readonly details = output<string>();
   readonly edited = output<string>();
   readonly deleted = output<string>();

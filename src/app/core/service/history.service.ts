@@ -21,7 +21,9 @@ import {
 import { createSeedInvoices } from '../models/history/invoice-seed';
 import { CartLine } from '../models/pos/cart-line';
 import { InvoiceTotals, pharmacyReceipt } from '../models/pos/sale';
+import { accessDeniedCopy } from '../models/access/copy';
 import { AuthService } from './auth.service';
+import { PermissionService } from './permission.service';
 import { PosCalculations } from './pos-calculations.service';
 import { PosService } from './pos.service';
 
@@ -40,6 +42,7 @@ export interface CashSaleRecord {
 @Service()
 export class HistoryService {
   private readonly auth = inject(AuthService);
+  private readonly permissions = inject(PermissionService);
   private readonly calc = inject(PosCalculations);
   private readonly pos = inject(PosService);
   private readonly invoices = signal<SalesInvoice[]>(createSeedInvoices());
@@ -91,6 +94,10 @@ export class HistoryService {
   }
 
   openReturn(invoiceNumber: string): void {
+    if (!this.permissions.can('canProcessReturn')) {
+      this.returnError.set(accessDeniedCopy.actionDenied);
+      return;
+    }
     const invoice = this.find(invoiceNumber);
     if (!invoice) return;
     this.detailNo.set(null);
@@ -120,6 +127,10 @@ export class HistoryService {
   }
 
   confirmReturn(): void {
+    if (!this.permissions.can('canProcessReturn')) {
+      this.returnError.set(accessDeniedCopy.actionDenied);
+      return;
+    }
     const invoiceNumber = this.returnNo();
     if (!invoiceNumber) return;
     const result = this.applyReturn(invoiceNumber);
@@ -133,6 +144,10 @@ export class HistoryService {
 
   recordCashSale(sale: CashSaleRecord): void {
     this.invoices.update((list) => [this.toInvoice(sale), ...list]);
+  }
+
+  allInvoices(): readonly SalesInvoice[] {
+    return this.invoices();
   }
 
   salesForEmployee(employeeId: string): readonly SalesInvoice[] {
@@ -213,7 +228,9 @@ export class HistoryService {
       status: invoice.status,
       statusLabel: this.statusLabel(invoice.status),
       statusTone: this.statusTone(invoice.status),
-      canReturn: invoice.items.some((item) => item.returnedQty < item.quantity),
+      canReturn:
+        this.permissions.can('canProcessReturn') &&
+        invoice.items.some((item) => item.returnedQty < item.quantity),
     };
   }
 

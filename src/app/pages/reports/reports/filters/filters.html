@@ -1,0 +1,141 @@
+@if (tab() !== 'overview') {
+  <div class="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-xs font-bold text-slate-800">
+        <span class="text-teal-700" [innerHTML]="'filter' | reportsIcon: 'h-3.5 w-3.5'"></span>
+        <span>{{ copy.filtersTitle }}</span>
+        @if (activeCount() > 0) {
+          <span class="font-mono text-[11px] font-semibold text-teal-700">· {{ activeCount() }} {{ copy.filtersActiveSuffix }}</span>
+        }
+      </div>
+      @if (activeCount() > 0) {
+        <button
+          type="button"
+          class="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-teal-700 hover:underline"
+          (click)="reset()"
+        >
+          <span [innerHTML]="'rotateCcw' | reportsIcon: 'h-3 w-3'"></span>
+          <span>{{ copy.resetFiltersBtn }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
+      @if (showSearch()) {
+        <div class="relative">
+          <span class="pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 text-slate-400" [innerHTML]="'search' | reportsIcon: 'h-3.5 w-3.5'"></span>
+          <input
+            type="text"
+            class="h-9 w-full rounded-lg border border-slate-300 bg-white ps-8 pe-3 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+            [value]="filters().search"
+            [placeholder]="copy.searchPlaceholder"
+            (input)="setSearch($any($event.target).value)"
+          />
+        </div>
+      }
+      @if (showProduct()) {
+        <select
+          class="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+          [value]="filters().productId"
+          (change)="setProduct($any($event.target).value)"
+        >
+          <option value="all">{{ copy.allProducts }}</option>
+          @for (product of products(); track product.id) {
+            <option [value]="product.id">{{ product.label }}</option>
+          }
+        </select>
+      }
+      @if (showCategory()) {
+        <select
+          class="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+          [value]="filters().category"
+          (change)="setCategory($any($event.target).value)"
+        >
+          <option value="all">{{ copy.allCategories }}</option>
+          @for (category of categories(); track category.id) {
+            <option [value]="category.id">{{ category.label }}</option>
+          }
+        </select>
+      }
+      @if (showSupplier()) {
+        <select
+          class="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+          [value]="filters().supplierId"
+          (change)="setSupplier($any($event.target).value)"
+        >
+          <option value="all">{{ copy.allSuppliers }}</option>
+          @for (supplier of suppliers(); track supplier.id) {
+            <option [value]="supplier.id">{{ supplier.label }}</option>
+          }
+        </select>
+      }
+      @if (showEmployee()) {
+        <select
+          class="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+          [value]="filters().employeeId"
+          (change)="setEmployee($any($event.target).value)"
+        >
+          <option value="all">{{ copy.allEmployees }}</option>
+          @for (employee of employees(); track employee.id) {
+            <option [value]="employee.id">{{ employee.label }}</option>
+          }
+        </select>
+      }
+      @if (showProfitRange()) {
+        <select
+          class="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+          [value]="filters().profitRange"
+          (change)="setProfitRange($any($event.target).value)"
+        >
+          <option value="all">{{ copy.profitRangeAll }}</option>
+          <option value="positive">{{ copy.profitRangePositive }}</option>
+          <option value="high_margin">{{ copy.profitRangeHighMargin }}</option>
+          <option value="negative">{{ copy.profitRangeLoss }}</option>
+        </select>
+      }
+      @if (showStockStatus()) {
+        <select
+          class="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+          [value]="filters().stockStatus"
+          (change)="setStockStatus($any($event.target).value)"
+        >
+          <option value="all">{{ copy.stockStatusAll }}</option>
+          <option value="available">{{ copy.inStock }}</option>
+          <option value="low_stock">{{ copy.lowStock }}</option>
+          <option value="out_of_stock">{{ copy.outOfStock }}</option>
+          <option value="expired_only">{{ copy.expiredOnly }}</option>
+        </select>
+      }
+      @if (showMovementType()) {
+        <select
+          class="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+          [value]="filters().movementType"
+          (change)="setMovementType($any($event.target).value)"
+        >
+          <option value="all">{{ copy.allTypes }}</option>
+          <option value="sales_deduction">{{ copy.movTypeSale }}</option>
+          <option value="sales_return">{{ copy.movTypeReturn }}</option>
+          <option value="purchase_receipt">{{ copy.movTypePurchase }}</option>
+          <option value="purchase_return">{{ copy.movTypePurchaseReturn }}</option>
+          <option value="stock_increase">{{ copy.movTypeIncrease }}</option>
+          <option value="stock_decrease">{{ copy.movTypeDecrease }}</option>
+          <option value="stock_count_correction">{{ copy.movTypeStockCount }}</option>
+          <option value="opening_stock">{{ copy.movTypeOpening }}</option>
+        </select>
+      }
+      @if (showExpBucket()) {
+        <select
+          class="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+          [value]="filters().expirationBucket"
+          (change)="setExpBucket($any($event.target).value)"
+        >
+          <option value="all">{{ copy.allExpBuckets }}</option>
+          <option value="expired">{{ copy.expired }}</option>
+          <option value="within_30">{{ copy.within30 }}</option>
+          <option value="within_60">{{ copy.within60 }}</option>
+          <option value="within_90">{{ copy.within90 }}</option>
+        </select>
+      }
+    </div>
+  </div>
+}

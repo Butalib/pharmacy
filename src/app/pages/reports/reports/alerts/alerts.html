@@ -1,0 +1,109 @@
+<div class="space-y-6">
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+    <app-reports-kpi [label]="copy.cardLowStock" [value]="'' + data().kpis.lowStockCount" [valueTone]="data().kpis.lowStockCount > 0 ? 'text-amber-700' : 'text-emerald-700'" />
+    <app-reports-kpi [label]="copy.outOfStockProducts" [value]="'' + data().kpis.outOfStockCount" [valueTone]="data().kpis.outOfStockCount > 0 ? 'text-red-700' : 'text-emerald-700'" />
+    <app-reports-kpi [label]="copy.cardExpiredBatches" [value]="'' + data().kpis.expiredBatchesCount" [valueTone]="data().kpis.expiredBatchesCount > 0 ? 'text-red-700' : 'text-emerald-700'" />
+    <app-reports-kpi [label]="copy.expiringWithin + ' ' + data().thresholds.d30" [value]="'' + data().kpis.exp30Count" [valueTone]="data().kpis.exp30Count > 0 ? 'text-amber-700' : 'text-slate-900'" />
+    <app-reports-kpi [label]="copy.expiringWithin + ' ' + data().thresholds.d60" [value]="'' + data().kpis.exp60Count" [valueTone]="data().kpis.exp60Count > 0 ? 'text-amber-700' : 'text-slate-900'" />
+    <app-reports-kpi [label]="copy.expiringWithin + ' ' + data().thresholds.d90" [value]="'' + data().kpis.exp90Count" />
+  </div>
+
+  <section class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3">
+      <h3 class="text-xs font-bold text-slate-900">{{ copy.lowStockReportTitle }} ({{ data().lowStockRows.length }})</h3>
+    </div>
+    @if (data().lowStockRows.length === 0) {
+      <div class="flex flex-col items-center justify-center gap-2 p-8 text-center">
+        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-700" [innerHTML]="'checkCircle' | reportsIcon: 'h-5 w-5'"></span>
+        <div class="text-xs font-bold text-slate-900">{{ copy.healthyStockTitle }}</div>
+        <p class="text-[11px] text-slate-500">{{ copy.healthyStockDesc }}</p>
+      </div>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-start text-xs">
+          <thead class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600">
+            <tr>
+              <th class="px-4 py-2.5 text-start">{{ copy.colProductName }}</th>
+              <th class="px-4 py-2.5 text-start">{{ copy.prodFieldCategory }}</th>
+              <th class="px-4 py-2.5 text-end">{{ copy.invSellableStock }}</th>
+              <th class="px-4 py-2.5 text-end">{{ copy.invMinLevel }}</th>
+              <th class="px-4 py-2.5 text-end">{{ copy.stockDeficit }}</th>
+              <th class="px-4 py-2.5 text-start">{{ copy.status }}</th>
+              <th class="px-4 py-2.5 text-end">{{ copy.colAction }}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (row of data().lowStockRows; track row.productId) {
+              <tr class="hover:bg-slate-50/70">
+                <td class="px-4 py-2.5 font-semibold text-slate-900">{{ row.nameAr || row.name }}</td>
+                <td class="px-4 py-2.5 text-slate-600">{{ row.categoryAr || row.category }}</td>
+                <td class="px-4 py-2.5 text-end font-mono font-semibold tabular-nums">{{ row.sellableQty }}</td>
+                <td class="px-4 py-2.5 text-end font-mono text-slate-500 tabular-nums">{{ row.reorderLevel }}</td>
+                <td class="px-4 py-2.5 text-end font-mono font-bold text-red-700 tabular-nums">-{{ row.deficit }}</td>
+                <td class="px-4 py-2.5">
+                  <span class="inline-flex items-center gap-1 font-semibold" [class.text-red-700]="row.status === 'out_of_stock'" [class.text-amber-700]="row.status !== 'out_of_stock'">
+                    <span [innerHTML]="(row.status === 'out_of_stock' ? 'xCircle' : 'alertTriangle') | reportsIcon: 'h-3.5 w-3.5'"></span>
+                    <span>{{ row.status === 'out_of_stock' ? copy.outOfStock : copy.lowStock }}</span>
+                  </span>
+                </td>
+                <td class="px-4 py-2.5 text-end whitespace-nowrap">
+                  <button type="button" class="cursor-pointer font-semibold text-teal-700 hover:underline" (click)="viewProduct(row.productId)">{{ copy.viewProductBtn }}</button>
+                  <button type="button" class="ms-3 cursor-pointer font-semibold text-slate-700 hover:underline" (click)="viewPurchases(row.productId)">{{ copy.purchaseHistBtn }}</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <section class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3">
+      <h3 class="text-xs font-bold text-slate-900">{{ copy.expirationAlertsTitle }} ({{ data().expirationRows.length }})</h3>
+    </div>
+    @if (data().expirationRows.length === 0) {
+      <div class="p-8 text-center text-xs text-slate-500">{{ copy.noExpirationAlerts }}</div>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-start text-xs">
+          <thead class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600">
+            <tr>
+              <th class="px-4 py-2.5 text-start">{{ copy.colProductName }}</th>
+              <th class="px-4 py-2.5 text-start">{{ copy.batchNumber }}</th>
+              <th class="px-4 py-2.5 text-start">{{ copy.expiryDate }}</th>
+              <th class="px-4 py-2.5 text-end">{{ copy.daysRemaining }}</th>
+              <th class="px-4 py-2.5 text-end">{{ copy.qtyLabel }}</th>
+              <th class="px-4 py-2.5 text-start">{{ copy.purColSupplier }}</th>
+              <th class="px-4 py-2.5 text-end">{{ copy.colAction }}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (row of data().expirationRows; track row.batchId) {
+              <tr [class.bg-red-50/40]="row.bucket === 'expired'" [class.hover:bg-slate-50/70]="row.bucket !== 'expired'">
+                <td class="px-4 py-2.5 font-semibold text-slate-900">{{ row.productNameAr || row.productName }}</td>
+                <td class="px-4 py-2.5 font-mono text-slate-700">{{ row.batchNumber }}</td>
+                <td class="px-4 py-2.5 font-mono tabular-nums">{{ row.expiryDate }}</td>
+                <td class="px-4 py-2.5 text-end">
+                  <span class="inline-flex items-center gap-1 font-mono font-bold tabular-nums" [class.text-red-700]="row.bucket === 'expired'" [class.text-amber-700]="row.bucket !== 'expired'">
+                    <span [innerHTML]="(row.bucket === 'expired' ? 'ban' : 'alertTriangle') | reportsIcon: 'h-3.5 w-3.5'"></span>
+                    <span>{{ row.bucket === 'expired' ? copy.expired : row.daysRemaining }}</span>
+                  </span>
+                </td>
+                <td class="px-4 py-2.5 text-end font-mono font-semibold tabular-nums">{{ row.availableQty }}</td>
+                <td class="px-4 py-2.5 text-slate-700">{{ row.supplierNameAr || row.supplierName }}</td>
+                <td class="px-4 py-2.5 text-end whitespace-nowrap">
+                  <button type="button" class="cursor-pointer font-semibold text-teal-700 hover:underline" (click)="viewProduct(row.productId)">{{ copy.viewBatchBtn }}</button>
+                  @if (row.purchaseInvoiceId) {
+                    <button type="button" class="ms-2.5 cursor-pointer font-semibold text-slate-700 hover:underline" (click)="viewPurchaseInvoice(row.purchaseInvoiceId)">{{ row.purchaseInvoiceNumber }}</button>
+                  }
+                  <button type="button" class="ms-2.5 cursor-pointer font-semibold text-slate-600 hover:underline" (click)="viewMovements(row.productId)">{{ copy.movementsLink }}</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

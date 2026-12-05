@@ -20,7 +20,9 @@ import {
 } from '../models/products/form';
 import { ProductCatalogRow, ProductDetailView, ProductKpiCard, TablePager } from '../models/products/row';
 import { PharmacyProduct } from '../models/pos/product';
+import { accessDeniedCopy } from '../models/access/copy';
 import { CategoryService } from './category.service';
+import { PermissionService } from './permission.service';
 import { PosCalculations } from './pos-calculations.service';
 import { PosService } from './pos.service';
 
@@ -31,6 +33,7 @@ export class ProductsService {
   private readonly pos = inject(PosService);
   private readonly calc = inject(PosCalculations);
   private readonly categories = inject(CategoryService);
+  private readonly permissions = inject(PermissionService);
   private readonly filters = signal<ProductFilters>(emptyProductFilters);
   private readonly sortKey = signal<ProductSortKey>('name');
   private readonly sortAsc = signal(true);
@@ -96,7 +99,20 @@ export class ProductsService {
     this.page.update((current) => Math.min(this.pager().totalPages, current + 1));
   }
 
+  canCreate(): boolean {
+    return this.permissions.can('canCreateProduct');
+  }
+
+  canEdit(): boolean {
+    return this.permissions.can('canEditProduct');
+  }
+
+  canViewPurchasePrice(): boolean {
+    return this.permissions.can('canViewPurchasePrice');
+  }
+
   beginCreate(): void {
+    if (!this.canCreate()) throw new Error(accessDeniedCopy.actionDenied);
     this.editId.set(null);
     this.form.set({ ...emptyProductForm });
     this.errors.set({});
@@ -104,6 +120,7 @@ export class ProductsService {
   }
 
   beginEdit(id: string): void {
+    if (!this.canEdit()) throw new Error(accessDeniedCopy.actionDenied);
     const product = this.pos.productById(id);
     if (!product) throw new Error(productsCopy.notFound);
     this.editId.set(id);
@@ -129,14 +146,17 @@ export class ProductsService {
   }
 
   save(addAnother = false): PharmacyProduct {
+    const editingId = this.editId();
+    if (editingId ? !this.canEdit() : !this.canCreate()) {
+      throw new Error(accessDeniedCopy.actionDenied);
+    }
     const draft = this.form();
-    const errors = this.validate(draft, this.editId());
+    const errors = this.validate(draft, editingId);
     if (Object.keys(errors).length > 0) {
       this.errors.set(errors);
       throw new ProductValidationError(errors);
     }
 
-    const editingId = this.editId();
     const product = this.buildProduct(draft, editingId);
     this.pos.upsertProduct(product);
     this.errors.set({});
@@ -160,6 +180,7 @@ export class ProductsService {
   }
 
   confirmDelete(): void {
+    if (!this.canEdit()) throw new Error(accessDeniedCopy.actionDenied);
     const id = this.deleteTargetId();
     if (!id) return;
     const product = this.pos.productById(id);

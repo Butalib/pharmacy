@@ -1,0 +1,197 @@
+<div class="space-y-5">
+  <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600">
+    <div class="flex items-start gap-2">
+      <span class="mt-0.5 shrink-0 text-teal-700" [innerHTML]="'info' | reportsIcon: 'h-4 w-4'"></span>
+      <span>{{ copy.inventorySnapshotVsMovNote }}</span>
+    </div>
+    <span class="font-mono text-[11px] text-slate-500 tabular-nums">{{ copy.movementsPeriodLabel }}: {{ range().from }} — {{ range().to }}</span>
+  </div>
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+    <app-reports-kpi [label]="copy.cardStockProducts" [value]="'' + data().kpis.totalProducts" />
+    <app-reports-kpi [label]="copy.totalStockQty" [value]="'' + data().kpis.totalPhysicalQty" [subtitle]="copy.invSellableStock + ': ' + data().kpis.totalSellableQty" />
+    <app-reports-kpi [label]="copy.totalInvValue" [value]="money(data().kpis.totalInventoryValue)" valueTone="text-teal-800" />
+    <app-reports-kpi [label]="copy.cardLowStock" [value]="'' + data().kpis.lowStockProducts" [valueTone]="data().kpis.lowStockProducts > 0 ? 'text-amber-700' : 'text-emerald-700'" />
+    <app-reports-kpi [label]="copy.outOfStockProducts" [value]="'' + data().kpis.outOfStockProducts" [valueTone]="data().kpis.outOfStockProducts > 0 ? 'text-red-700' : 'text-emerald-700'" />
+    <app-reports-kpi [label]="copy.cardExpiredBatches" [value]="'' + data().kpis.expiredBatchesCount" [valueTone]="data().kpis.expiredBatchesCount > 0 ? 'text-red-700' : 'text-emerald-700'" />
+    <app-reports-kpi [label]="copy.cardExpiringSoon" [value]="'' + data().kpis.expiringSoonBatchesCount" [valueTone]="data().kpis.expiringSoonBatchesCount > 0 ? 'text-amber-700' : 'text-slate-900'" />
+  </div>
+  <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+    <div class="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+      <h3 class="text-xs font-bold text-slate-900">{{ copy.chartStockByCategory }}</h3>
+      <app-reports-chart kind="donut" [slices]="catUnits()" [centerLabel]="copy.qtyLabel" [centerValue]="'' + data().kpis.totalPhysicalQty" [emptyLabel]="copy.noDataForPeriod" [formatValue]="units" />
+    </div>
+    <div class="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+      <h3 class="text-xs font-bold text-slate-900">{{ copy.chartValueByCategory }}</h3>
+      <app-reports-chart kind="bar" [data]="catVals()" [series]="[{ key: 'value', label: copy.totalInvValue, color: '#0f766e' }]" [emptyLabel]="copy.noDataForPeriod" [formatValue]="money" />
+    </div>
+    <div class="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+      <h3 class="text-xs font-bold text-slate-900">{{ copy.chartMovementTrends }}</h3>
+      <app-reports-chart kind="line" [data]="data().charts.movementTrends" [series]="[{ key: 'qtyIn', label: copy.movColQtyIn, color: '#059669' }, { key: 'qtyOut', label: copy.movColQtyOut, color: '#dc2626' }]" [emptyLabel]="copy.noDataForPeriod" [formatValue]="units" />
+    </div>
+    <div class="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+      <h3 class="text-xs font-bold text-slate-900">{{ copy.chartStockStatusDist }}</h3>
+      <app-reports-chart kind="donut" [slices]="statusSlices()" [centerLabel]="copy.cardStockProducts" [centerValue]="'' + data().kpis.totalProducts" [emptyLabel]="copy.noDataForPeriod" [formatValue]="str" />
+    </div>
+  </div>
+  <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3">
+      <div class="flex items-center rounded-lg border border-slate-200 bg-white p-0.5">
+        <button type="button" class="cursor-pointer rounded-md px-3 py-1 text-xs font-semibold" [class.bg-teal-700]="subTab() === 'products'" [class.text-white]="subTab() === 'products'" [class.text-slate-600]="subTab() !== 'products'" (click)="setSub('products')">{{ copy.invSubProducts }} ({{ data().products.length }})</button>
+        <button type="button" class="cursor-pointer rounded-md px-3 py-1 text-xs font-semibold" [class.bg-teal-700]="subTab() === 'movements'" [class.text-white]="subTab() === 'movements'" [class.text-slate-600]="subTab() !== 'movements'" (click)="setSub('movements')">{{ copy.invSubMovements }} ({{ data().movements.length }})</button>
+        <button type="button" class="cursor-pointer rounded-md px-3 py-1 text-xs font-semibold" [class.bg-teal-700]="subTab() === 'valuation'" [class.text-white]="subTab() === 'valuation'" [class.text-slate-600]="subTab() !== 'valuation'" (click)="setSub('valuation')">{{ copy.invSubValuation }}</button>
+      </div>
+    </div>
+    @if (subTab() === 'products') {
+      @if (pagedProducts().items.length === 0) {
+        <div class="p-8 text-center text-xs text-slate-500">{{ copy.noDataForPeriod }}</div>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-start text-xs">
+            <thead class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600">
+              <tr>
+                <th class="px-4 py-2.5 text-start">{{ copy.colProductName }}</th>
+                <th class="px-4 py-2.5 text-start">{{ copy.prodFieldCategory }}</th>
+                <th class="px-4 py-2.5 text-end">{{ copy.invTotalPhysical }}</th>
+                <th class="px-4 py-2.5 text-end">{{ copy.invSellableStock }}</th>
+                <th class="px-4 py-2.5 text-end">{{ copy.invMinLevel }}</th>
+                <th class="px-4 py-2.5 text-end">{{ copy.wacUnitCost }}</th>
+                <th class="px-4 py-2.5 text-end">{{ copy.totalInvValue }}</th>
+                <th class="px-4 py-2.5 text-start">{{ copy.status }}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @for (row of pagedProducts().items; track row.id) {
+                <tr class="hover:bg-slate-50/70">
+                  <td class="px-4 py-2.5 font-semibold text-slate-900">{{ row.nameAr || row.name }}</td>
+                  <td class="px-4 py-2.5 text-slate-600">{{ row.categoryAr || row.category }}</td>
+                  <td class="px-4 py-2.5 text-end font-mono tabular-nums">{{ row.physicalQty }}</td>
+                  <td class="px-4 py-2.5 text-end font-mono font-semibold tabular-nums">{{ row.sellableQty }}</td>
+                  <td class="px-4 py-2.5 text-end font-mono text-slate-500 tabular-nums">{{ row.reorderLevel }}</td>
+                  <td class="px-4 py-2.5 text-end font-mono tabular-nums">{{ money(row.wacCost) }}</td>
+                  <td class="px-4 py-2.5 text-end font-mono font-bold text-teal-800 tabular-nums">{{ money(row.totalValue) }}</td>
+                  <td class="px-4 py-2.5 font-semibold" [class]="statusTone(row.status)">{{ statusLabel(row.status) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (pagedProducts().total > 8) {
+          <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-600">
+            <div class="font-mono tabular-nums">{{ copy.showingRange }} {{ pagedProducts().startIdx }}–{{ pagedProducts().endIdx }} {{ copy.ofTotal }} {{ pagedProducts().total }}</div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" class="h-7 cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 font-semibold disabled:opacity-40" [disabled]="pagedProducts().page <= 1" (click)="setPage(pagedProducts().page - 1)">{{ copy.prev }}</button>
+              <span class="px-2 font-mono font-semibold tabular-nums">{{ pagedProducts().page }} / {{ pagedProducts().totalPages }}</span>
+              <button type="button" class="h-7 cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 font-semibold disabled:opacity-40" [disabled]="pagedProducts().page >= pagedProducts().totalPages" (click)="setPage(pagedProducts().page + 1)">{{ copy.next }}</button>
+            </div>
+          </div>
+        }
+      }
+    } @else if (subTab() === 'movements') {
+      @if (pagedMovements().items.length === 0) {
+        <div class="p-8 text-center text-xs text-slate-500">{{ copy.noDataForPeriod }}</div>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-start text-xs">
+            <thead class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600">
+              <tr>
+                <th class="px-4 py-2.5 text-start">{{ copy.dateTime }}</th>
+                <th class="px-4 py-2.5 text-start">{{ copy.movColType }}</th>
+                <th class="px-4 py-2.5 text-start">{{ copy.colProductName }}</th>
+                <th class="px-4 py-2.5 text-start">{{ copy.batchNumber }}</th>
+                <th class="px-4 py-2.5 text-end">{{ copy.movColQtyIn }}</th>
+                <th class="px-4 py-2.5 text-end">{{ copy.movColQtyOut }}</th>
+                <th class="px-4 py-2.5 text-end">{{ copy.movColBalanceAfter }}</th>
+                <th class="px-4 py-2.5 text-start">{{ copy.supColRefNo }}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @for (row of pagedMovements().items; track row.id) {
+                <tr class="hover:bg-slate-50/70">
+                  <td class="px-4 py-2.5 font-mono text-slate-600 tabular-nums">{{ when(row.createdAt) }}</td>
+                  <td class="px-4 py-2.5 font-semibold text-slate-800">{{ movementLabel(row.movementType) }}</td>
+                  <td class="px-4 py-2.5 font-semibold text-slate-900">{{ row.productNameAr || row.productName }}</td>
+                  <td class="px-4 py-2.5 font-mono text-slate-600">{{ row.batchNumber || '—' }}</td>
+                  <td class="px-4 py-2.5 text-end font-mono font-semibold text-emerald-700 tabular-nums">{{ row.qtyIn > 0 ? '+' + row.qtyIn : '—' }}</td>
+                  <td class="px-4 py-2.5 text-end font-mono font-semibold text-red-700 tabular-nums">{{ row.qtyOut > 0 ? '-' + row.qtyOut : '—' }}</td>
+                  <td class="px-4 py-2.5 text-end font-mono tabular-nums">{{ row.balanceAfter }}</td>
+                  <td class="px-4 py-2.5 font-mono text-slate-600">{{ row.referenceNumber || '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else {
+      <div class="space-y-5 p-4">
+        <div class="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[11px] text-slate-600">
+          <span class="mt-0.5 shrink-0 text-teal-700" [innerHTML]="'info' | reportsIcon: 'h-3.5 w-3.5'"></span>
+          <span>{{ copy.valuationCaveatNote }}</span>
+        </div>
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div class="space-y-2 rounded-lg border border-slate-200 p-3.5">
+            <h4 class="text-xs font-bold text-slate-900">{{ copy.categoryValuationTitle }}</h4>
+            <div class="divide-y divide-slate-100 text-xs">
+              @for (row of data().valuation.byCategory; track row.key) {
+                <div class="flex items-center justify-between py-1.5">
+                  <span class="text-slate-700">{{ row.labelAr || row.label }} <span class="font-mono text-[10px] text-slate-400">({{ row.qty }})</span></span>
+                  <span class="font-mono font-semibold tabular-nums">{{ money(row.value) }}</span>
+                </div>
+              }
+            </div>
+          </div>
+          <div class="space-y-2 rounded-lg border border-slate-200 p-3.5">
+            <h4 class="text-xs font-bold text-slate-900">{{ copy.highestValProductsTitle }}</h4>
+            <div class="divide-y divide-slate-100 text-xs">
+              @for (row of data().valuation.highestProducts; track row.id) {
+                <div class="flex items-center justify-between py-1.5">
+                  <span class="truncate text-slate-700">{{ row.nameAr || row.name }}</span>
+                  <span class="shrink-0 font-mono font-semibold text-teal-800 tabular-nums">{{ money(row.totalValue) }}</span>
+                </div>
+              }
+            </div>
+          </div>
+          <div class="space-y-2 rounded-lg border border-slate-200 p-3.5">
+            <h4 class="text-xs font-bold text-slate-900">{{ copy.lowestValProductsTitle }}</h4>
+            <div class="divide-y divide-slate-100 text-xs">
+              @for (row of data().valuation.lowestProducts; track row.id) {
+                <div class="flex items-center justify-between py-1.5">
+                  <span class="truncate text-slate-700">{{ row.nameAr || row.name }}</span>
+                  <span class="shrink-0 font-mono font-semibold text-slate-700 tabular-nums">{{ money(row.totalValue) }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+        <div class="overflow-hidden rounded-lg border border-slate-200">
+          <div class="border-b border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-800">{{ copy.batchValuationTitle }} ({{ pagedBatches().total }})</div>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-start text-xs">
+              <thead class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600">
+                <tr>
+                  <th class="px-3 py-2 text-start">{{ copy.colProductName }}</th>
+                  <th class="px-3 py-2 text-start">{{ copy.batchNumber }}</th>
+                  <th class="px-3 py-2 text-start">{{ copy.expiryDate }}</th>
+                  <th class="px-3 py-2 text-end">{{ copy.qtyLabel }}</th>
+                  <th class="px-3 py-2 text-end">{{ copy.purColUnitCost }}</th>
+                  <th class="px-3 py-2 text-end">{{ copy.totalInvValue }}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                @for (row of pagedBatches().items; track row.batchId) {
+                  <tr class="hover:bg-slate-50/70">
+                    <td class="px-3 py-2 font-semibold text-slate-900">{{ row.productNameAr || row.productName }}</td>
+                    <td class="px-3 py-2 font-mono text-slate-700">{{ row.batchNumber }}</td>
+                    <td class="px-3 py-2 font-mono tabular-nums" [class.text-red-700]="row.daysRemaining < 0">{{ row.expiryDate }}</td>
+                    <td class="px-3 py-2 text-end font-mono tabular-nums">{{ row.availableQty }}</td>
+                    <td class="px-3 py-2 text-end font-mono tabular-nums">{{ money(row.unitCost) }}</td>
+                    <td class="px-3 py-2 text-end font-mono font-bold tabular-nums">{{ money(row.totalValue) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>

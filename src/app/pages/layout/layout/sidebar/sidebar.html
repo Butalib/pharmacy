@@ -14,7 +14,7 @@
   </div>
 
   <nav class="nav">
-    @for (group of groups; track group.label) {
+    @for (group of groups(); track group.label) {
       <div class="block">
         <p class="group">{{ group.label }}</p>
         @for (link of group.links; track link.id) {

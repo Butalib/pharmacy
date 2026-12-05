@@ -1,0 +1,56 @@
+<div class="space-y-6">
+  <section class="space-y-2.5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">{{ copy.financialOverviewHeading }}</h2>
+      <span class="font-mono text-[11px] text-slate-500 tabular-nums">{{ range().from }} — {{ range().to }}</span>
+    </div>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <app-reports-kpi [label]="copy.cardTotalSales" [value]="money(data().financial.totalSales)" [delta]="data().financial.salesDelta" [subtitle]="copy.clickOpenReport" valueTone="text-teal-800" targetTab="sales" (opened)="opened.emit($event)" />
+      <app-reports-kpi [label]="copy.cardTotalProfit" [value]="money(data().financial.totalProfit)" [delta]="data().financial.profitDelta" [subtitle]="copy.grossProfitShort" [valueTone]="data().financial.totalProfit >= 0 ? 'text-emerald-700' : 'text-red-700'" targetTab="profits" (opened)="opened.emit($event)" />
+      <app-reports-kpi [label]="copy.cardTotalPurchases" [value]="money(data().financial.totalPurchases)" [delta]="data().financial.purchasesDelta" [subtitle]="copy.confirmedNetShort" targetTab="purchases" (opened)="opened.emit($event)" />
+      <app-reports-kpi [label]="copy.cardSupplierOutstanding" [value]="money(data().financial.supplierOutstanding)" [subtitle]="copy.liveLedgerShort" [valueTone]="data().financial.supplierOutstanding > 0 ? 'text-amber-700' : 'text-emerald-700'" targetTab="suppliers" (opened)="opened.emit($event)" />
+    </div>
+  </section>
+
+  <section class="space-y-2.5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">{{ copy.inventorySnapshotHeading }}</h2>
+      <span class="text-[11px] text-slate-500">{{ copy.currentSnapshotLabel }}</span>
+    </div>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <app-reports-kpi [label]="copy.cardStockProducts" [value]="'' + data().inventorySnapshot.totalProducts" [subtitle]="copy.clickOpenReport" targetTab="inventory" (opened)="opened.emit($event)" />
+      <app-reports-kpi [label]="copy.cardLowStock" [value]="'' + data().inventorySnapshot.lowStockProducts" [valueTone]="data().inventorySnapshot.lowStockProducts > 0 ? 'text-amber-700' : 'text-emerald-700'" [subtitle]="copy.clickViewAlerts" targetTab="alerts" (opened)="opened.emit($event)" />
+      <app-reports-kpi [label]="copy.cardExpiringSoon" [value]="'' + data().inventorySnapshot.expiringSoonBatches" [valueTone]="data().inventorySnapshot.expiringSoonBatches > 0 ? 'text-amber-700' : 'text-slate-900'" [subtitle]="copy.clickViewAlerts" targetTab="alerts" (opened)="opened.emit($event)" />
+      <app-reports-kpi [label]="copy.cardExpiredBatches" [value]="'' + data().inventorySnapshot.expiredBatches" [valueTone]="data().inventorySnapshot.expiredBatches > 0 ? 'text-red-700' : 'text-emerald-700'" [subtitle]="copy.clickViewAlerts" targetTab="alerts" (opened)="opened.emit($event)" />
+    </div>
+  </section>
+
+  <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+    <div class="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-bold text-slate-900">{{ copy.chartSalesVsProfit }}</h3>
+        <span class="text-[11px] text-slate-500">{{ copy.chartCurrencyUnit }}</span>
+      </div>
+      <app-reports-chart
+        kind="line"
+        [data]="data().charts.salesVsProfitTrend"
+        [series]="[{ key: 'revenue', label: copy.netRevenue, color: '#0f766e' }, { key: 'profit', label: copy.grossProfit, color: '#0284c7' }]"
+        [emptyLabel]="copy.noDataForPeriod"
+        [formatValue]="money"
+      />
+    </div>
+    <div class="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-bold text-slate-900">{{ copy.chartSalesVsPurchases }}</h3>
+        <span class="text-[11px] text-slate-500">{{ copy.chartCurrencyUnit }}</span>
+      </div>
+      <app-reports-chart
+        kind="bar"
+        [data]="data().charts.salesVsPurchases"
+        [series]="[{ key: 'sales', label: copy.netSales, color: '#0f766e' }, { key: 'purchases', label: copy.netPurchaseValue, color: '#d97706' }]"
+        [emptyLabel]="copy.noDataForPeriod"
+        [formatValue]="money"
+      />
+    </div>
+  </div>
+</div>

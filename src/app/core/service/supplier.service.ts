@@ -1,4 +1,5 @@
-import { Service, computed, signal } from '@angular/core';
+import { Service, computed, inject, signal } from '@angular/core';
+import { accessDeniedCopy } from '../models/access/copy';
 import {
   Supplier,
   SupplierDetail,
@@ -14,11 +15,13 @@ import {
 } from '../models/suppliers/supplier';
 import { createSeedSuppliers } from '../models/suppliers/supplier-seed';
 import { suppliersCopy } from '../models/suppliers/copy';
+import { PermissionService } from './permission.service';
 
 const PAGE_SIZE = 8;
 
 @Service()
 export class SupplierService {
+  private readonly permissions = inject(PermissionService);
   private readonly suppliers = signal<Supplier[]>(createSeedSuppliers());
   private readonly search = signal('');
   private readonly statusFilter = signal<SupplierStatusFilter>('all');
@@ -70,7 +73,20 @@ export class SupplierService {
     this.page.update((current) => Math.min(this.pager().totalPages, current + 1));
   }
 
+  canCreate(): boolean {
+    return this.permissions.can('canCreateSupplier');
+  }
+
+  canEdit(): boolean {
+    return this.permissions.can('canEditSupplier');
+  }
+
+  canDeactivate(): boolean {
+    return this.permissions.can('canDeactivateSupplier');
+  }
+
   beginCreate(): void {
+    if (!this.canCreate()) throw new Error(accessDeniedCopy.actionDenied);
     this.editId.set(null);
     this.form.set({ ...emptySupplierForm, code: this.nextCode() });
     this.errors.set({});
@@ -78,6 +94,7 @@ export class SupplierService {
   }
 
   beginEdit(id: string): void {
+    if (!this.canEdit()) throw new Error(accessDeniedCopy.actionDenied);
     const supplier = this.find(id);
     if (!supplier) throw new Error(suppliersCopy.notFound);
     this.editId.set(id);
@@ -102,14 +119,18 @@ export class SupplierService {
   }
 
   save(): Supplier {
+    const editingId = this.editId();
+    if (editingId ? !this.canEdit() : !this.canCreate()) {
+      throw new Error(accessDeniedCopy.actionDenied);
+    }
     const draft = this.normalized(this.form());
-    const errors = this.validate(draft, this.editId());
+    this.rejectUnauthorizedDeactivate(draft, editingId);
+    const errors = this.validate(draft, editingId);
     if (Object.keys(errors).length > 0) {
       this.errors.set(errors);
       throw new SupplierValidationError(errors);
     }
 
-    const editingId = this.editId();
     if (editingId) {
       const previous = this.find(editingId);
       if (!previous) throw new Error(suppliersCopy.notFound);
@@ -137,6 +158,7 @@ export class SupplierService {
   }
 
   remove(id: string): void {
+    if (!this.canEdit()) throw new Error(accessDeniedCopy.actionDenied);
     const supplier = this.find(id);
     if (!supplier) throw new Error(suppliersCopy.notFound);
     this.suppliers.update((list) => list.filter((item) => item.id !== id));
@@ -145,6 +167,14 @@ export class SupplierService {
   labelFor(id: string): string {
     const supplier = this.find(id);
     return supplier?.nameAr || supplier?.name || id;
+  }
+
+  private rejectUnauthorizedDeactivate(draft: SupplierForm, editingId: string | null): void {
+    if (draft.status !== 'inactive') return;
+    if (this.canDeactivate()) return;
+    const previous = editingId ? this.find(editingId) : null;
+    if (previous?.status === 'inactive') return;
+    throw new Error(accessDeniedCopy.actionDenied);
   }
 
   private filtered(): Supplier[] {

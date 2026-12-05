@@ -1,0 +1,9 @@
+:host {
+  display: block;
+}
+
+@media print {
+  :host ::ng-deep .no-print {
+    display: none !important;
+  }
+}

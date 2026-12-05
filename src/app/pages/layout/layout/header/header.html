@@ -120,14 +120,20 @@
                     <span [innerHTML]="'users' | layoutIcon: 'h-3.5 w-3.5 text-slate-500'"></span>
                     <span>إدارة الموظفين</span>
                   </a>
-                  <button type="button" class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50">
+                  <a
+                    routerLink="/reports"
+                    class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                  >
                     <span [innerHTML]="'barChart3' | layoutIcon: 'h-3.5 w-3.5 text-slate-500'"></span>
                     <span>التقارير والتحليلات</span>
-                  </button>
-                  <button type="button" class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50">
+                  </a>
+                  <a
+                    routerLink="/settings"
+                    class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                  >
                     <span [innerHTML]="'settings' | layoutIcon: 'h-3.5 w-3.5 text-slate-500'"></span>
                     <span>إدارة الإعدادات</span>
-                  </button>
+                  </a>
                 }
               </div>
               <div class="pt-1.5">

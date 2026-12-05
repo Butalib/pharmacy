@@ -66,4 +66,27 @@
     box-shadow: none !important;
     border: none !important;
   }
+
+  body.print-a4-mode #thermal-receipt-print-area,
+  body.print-a4-mode #thermal-receipt-print-area * {
+    visibility: hidden !important;
+  }
+
+  body.print-a4-mode #a4-document-print-area,
+  body.print-a4-mode #a4-document-print-area * {
+    visibility: visible !important;
+  }
+
+  body.print-a4-mode #a4-document-print-area {
+    page: a4-sheet;
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
 }

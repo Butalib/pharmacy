@@ -1,14 +1,18 @@
-# Rename pharmacy brand to تست
+# خطة: طبقة صلاحيات تفصيلية
 
-## Request
-Remove any pharmacy brand name and replace it with `تست`.
+المرجع: `front/pharmac/src/data/pharmacySeed.js` — `OWNER_PERMISSIONS` / `DEFAULT_EMPLOYEE_PERMISSIONS`.
 
-## Files
-- `src/index.html` — document title
-- `src/app/pages/layout/layout/sidebar/sidebar.html` — sidebar brand
-- `src/app/core/models/auth/login-copy.ts` — login pharmacyName (en/ar)
-- `src/app/core/models/pos/sale.ts` — receipt pharmacy name
+## القرار المعماري
 
-## Steps
-1. Replace `Al-Shifa Care Pharmacy` / `صيدلية الشفاء كير` with `تست` in the four places above
-2. Leave generic copy that says «الصيدلية» as a system word, not a brand
+- `core/models/auth/permissions.ts` — نوع + ثابتان
+- `core/service/permission.service.ts` — `permissions()` / `can(key)` / `cashierLimits()` عبر `AuthService.isOwner()`
+- أنماط: DIP، Exceptions على الطفرات، Observer للأعلام في القوائم
+
+## الربط
+
+- POS: خصومات من `cashierLimits`
+- History: `canProcessReturn`
+- Products: إنشاء/تعديل/`canViewPurchasePrice`
+- Suppliers: إنشاء/تعديل/تعطيل
+- Purchases: `canViewPurchaseCosts`
+- Inventory: `canViewCosts` + `canApproveAdjustment`

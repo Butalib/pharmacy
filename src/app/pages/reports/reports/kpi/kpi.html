@@ -1,0 +1,74 @@
+@if (targetTab()) {
+  <button
+    type="button"
+    class="w-full cursor-pointer rounded-xl border border-slate-200 bg-white p-4 text-start transition-colors hover:border-teal-600/60 hover:bg-slate-50/40"
+    (click)="openTarget()"
+  >
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-[11px] font-semibold text-slate-500">{{ label() }}</span>
+      <span class="text-slate-400" [innerHTML]="'externalLink' | reportsIcon: 'h-3 w-3'"></span>
+    </div>
+    <div class="mt-2 font-mono text-lg font-bold tabular-nums" [class]="valueTone()">{{ value() }}</div>
+    @if (delta() || subtitle()) {
+      <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+        @if (delta(); as d) {
+          @if (!d.available) {
+            <span class="text-[11px] font-medium text-slate-400">{{ copy.compUnavailable }}</span>
+          } @else {
+            <span
+              class="inline-flex items-center gap-1 font-mono text-[11px] font-semibold tabular-nums"
+              [class.text-emerald-700]="d.direction === 'up'"
+              [class.text-red-700]="d.direction === 'down'"
+              [class.text-slate-500]="d.direction === 'flat'"
+            >
+              @if (d.direction === 'up') {
+                <span [innerHTML]="'trendingUp' | reportsIcon: 'h-3 w-3'"></span>
+              }
+              @if (d.direction === 'down') {
+                <span [innerHTML]="'trendingDown' | reportsIcon: 'h-3 w-3'"></span>
+              }
+              <span>{{ d.pct > 0 ? '+' : '' }}{{ d.pct }}%</span>
+            </span>
+          }
+        }
+        @if (subtitle()) {
+          <span class="text-[11px] text-slate-500">{{ subtitle() }}</span>
+        }
+      </div>
+    }
+  </button>
+} @else {
+  <div class="rounded-xl border border-slate-200 bg-white p-4">
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-[11px] font-semibold text-slate-500">{{ label() }}</span>
+    </div>
+    <div class="mt-2 font-mono text-lg font-bold tabular-nums" [class]="valueTone()">{{ value() }}</div>
+    @if (delta() || subtitle()) {
+      <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+        @if (delta(); as d) {
+          @if (!d.available) {
+            <span class="text-[11px] font-medium text-slate-400">{{ copy.compUnavailable }}</span>
+          } @else {
+            <span
+              class="inline-flex items-center gap-1 font-mono text-[11px] font-semibold tabular-nums"
+              [class.text-emerald-700]="d.direction === 'up'"
+              [class.text-red-700]="d.direction === 'down'"
+              [class.text-slate-500]="d.direction === 'flat'"
+            >
+              @if (d.direction === 'up') {
+                <span [innerHTML]="'trendingUp' | reportsIcon: 'h-3 w-3'"></span>
+              }
+              @if (d.direction === 'down') {
+                <span [innerHTML]="'trendingDown' | reportsIcon: 'h-3 w-3'"></span>
+              }
+              <span>{{ d.pct > 0 ? '+' : '' }}{{ d.pct }}%</span>
+            </span>
+          }
+        }
+        @if (subtitle()) {
+          <span class="text-[11px] text-slate-500">{{ subtitle() }}</span>
+        }
+      </div>
+    }
+  </div>
+}

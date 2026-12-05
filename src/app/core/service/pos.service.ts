@@ -1,6 +1,7 @@
 import { Injector, Service, computed, inject, signal } from '@angular/core';
 import { AuthService } from './auth.service';
 import { HistoryService } from './history.service';
+import { PermissionService } from './permission.service';
 import { PosCalculations } from './pos-calculations.service';
 import { CartLine, CartLineView, CartSummary } from '../models/pos/cart-line';
 import { createSeedProducts } from '../models/pos/catalog-seed';
@@ -43,6 +44,7 @@ interface SaleSnapshot {
 @Service()
 export class PosService {
   private readonly auth = inject(AuthService);
+  private readonly permissions = inject(PermissionService);
   private readonly calc = inject(PosCalculations);
   private readonly injector = inject(Injector);
   private readonly products = signal<PharmacyProduct[]>(createSeedProducts());
@@ -556,10 +558,7 @@ export class PosService {
   }
 
   private limits(): CashierLimits {
-    if (this.auth.signedInPerson()?.owner) {
-      return { maxItemDiscountPct: 25, maxInvoiceDiscountPct: 20 };
-    }
-    return { maxItemDiscountPct: 10, maxInvoiceDiscountPct: 5 };
+    return this.permissions.cashierLimits();
   }
 
   private resetDiscounts(): void {

@@ -1,0 +1,204 @@
+<form novalidate class="bg-white">
+  <div class="border-b border-slate-200 px-5 py-4">
+    <h2 class="text-sm font-bold text-slate-900">{{ sectionTitle() }}</h2>
+    <p class="mt-0.5 text-xs text-slate-500">{{ copy.taxDiscountIntro }}</p>
+  </div>
+
+  <div class="space-y-6 p-5">
+    <div class="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-xs font-bold text-slate-900">{{ copy.taxConfigTitle }}</h3>
+        <span class="text-[11px] font-medium text-slate-500">{{ copy.optionalFeature }}</span>
+      </div>
+
+      <label class="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 transition-colors hover:bg-slate-50/70 cursor-pointer">
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-semibold text-slate-900">{{ copy.enableTaxLabel }}</div>
+          <div class="mt-0.5 text-[11px] leading-snug text-slate-500">{{ copy.enableTaxHint }}</div>
+        </div>
+        <div class="relative mt-0.5 inline-flex shrink-0 items-center">
+          <input type="checkbox" class="peer sr-only" [checked]="draft().taxEnabled" (change)="toggle('taxEnabled', $any($event.target).checked)" />
+          <div class="h-5 w-9 rounded-full bg-slate-300 transition-colors peer-checked:bg-teal-700 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-600/30"></div>
+          <div class="pointer-events-none absolute start-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-xs transition-transform peer-checked:translate-x-4 rtl:peer-checked:-translate-x-4"></div>
+        </div>
+      </label>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2" [class.opacity-60]="!draft().taxEnabled">
+        <div>
+          <label for="set-tax-name" class="mb-1 block text-xs font-semibold text-slate-700">{{ copy.taxNameLabel }}</label>
+          <input
+            id="set-tax-name"
+            type="text"
+            class="h-9 w-full rounded-lg border bg-white px-3 text-xs text-slate-900 focus:border-teal-700 focus:outline-none disabled:bg-slate-100"
+            [class.border-red-500]="errors()['taxName']"
+            [class.border-slate-300]="!errors()['taxName']"
+            [disabled]="!draft().taxEnabled"
+            [value]="draft().taxName"
+            (input)="patchText('taxName', $any($event.target).value)"
+          />
+          @if (errors()['taxName']) {
+            <p class="mt-1 text-[11px] font-medium text-red-600">{{ errors()['taxName'] }}</p>
+          }
+        </div>
+
+        <div>
+          <label for="set-tax-name-ar" class="mb-1 block text-xs font-semibold text-slate-700">{{ copy.taxNameArLabel }}</label>
+          <input
+            id="set-tax-name-ar"
+            type="text"
+            dir="rtl"
+            class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-teal-700 focus:outline-none disabled:bg-slate-100"
+            [disabled]="!draft().taxEnabled"
+            [value]="draft().taxNameAr"
+            (input)="patchText('taxNameAr', $any($event.target).value)"
+          />
+        </div>
+
+        <div>
+          <label for="set-tax-rate" class="mb-1 block text-xs font-semibold text-slate-700">{{ copy.taxRateLabel }}</label>
+          <input
+            id="set-tax-rate"
+            type="number"
+            min="0"
+            max="100"
+            step="0.5"
+            class="h-9 w-full rounded-lg border bg-white px-3 font-mono text-xs text-slate-900 focus:border-teal-700 focus:outline-none disabled:bg-slate-100"
+            [class.border-red-500]="errors()['taxRate']"
+            [class.border-slate-300]="!errors()['taxRate']"
+            [disabled]="!draft().taxEnabled"
+            [value]="draft().taxRate"
+            (input)="setTaxRate($any($event.target).value)"
+          />
+          @if (errors()['taxRate']) {
+            <p class="mt-1 text-[11px] font-medium text-red-600">{{ errors()['taxRate'] }}</p>
+          }
+        </div>
+
+        <div>
+          <label for="set-tax-method" class="mb-1 block text-xs font-semibold text-slate-700">{{ copy.taxMethodLabel }}</label>
+          <select
+            id="set-tax-method"
+            class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-teal-700 focus:outline-none disabled:bg-slate-100"
+            [disabled]="!draft().taxEnabled"
+            [value]="draft().taxMethod"
+            (change)="setTaxMethod($any($event.target).value)"
+          >
+            <option value="added">{{ copy.taxAddedOpt }}</option>
+            <option value="included">{{ copy.taxIncludedOpt }}</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+      <h3 class="text-xs font-bold text-slate-900">{{ copy.discountConfigTitle }}</h3>
+
+      <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <label class="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 transition-colors hover:bg-slate-50/70 cursor-pointer">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold text-slate-900">{{ copy.enableDiscounts }}</div>
+          </div>
+          <div class="relative mt-0.5 inline-flex shrink-0 items-center">
+            <input type="checkbox" class="peer sr-only" [checked]="draft().discountsEnabled" (change)="toggle('discountsEnabled', $any($event.target).checked)" />
+            <div class="h-5 w-9 rounded-full bg-slate-300 transition-colors peer-checked:bg-teal-700 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-600/30"></div>
+            <div class="pointer-events-none absolute start-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-xs transition-transform peer-checked:translate-x-4 rtl:peer-checked:-translate-x-4"></div>
+          </div>
+        </label>
+
+        <label
+          class="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 transition-colors"
+          [class.opacity-60]="discountsDisabled()"
+          [class.cursor-not-allowed]="discountsDisabled()"
+          [class.hover:bg-slate-50/70]="!discountsDisabled()"
+          [class.cursor-pointer]="!discountsDisabled()"
+        >
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold text-slate-900">{{ copy.allowItemDiscounts }}</div>
+          </div>
+          <div class="relative mt-0.5 inline-flex shrink-0 items-center">
+            <input type="checkbox" class="peer sr-only" [checked]="draft().allowItemDiscounts" [disabled]="discountsDisabled()" (change)="toggle('allowItemDiscounts', $any($event.target).checked)" />
+            <div class="h-5 w-9 rounded-full bg-slate-300 transition-colors peer-checked:bg-teal-700 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-600/30"></div>
+            <div class="pointer-events-none absolute start-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-xs transition-transform peer-checked:translate-x-4 rtl:peer-checked:-translate-x-4"></div>
+          </div>
+        </label>
+
+        <label
+          class="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 transition-colors"
+          [class.opacity-60]="discountsDisabled()"
+          [class.cursor-not-allowed]="discountsDisabled()"
+          [class.hover:bg-slate-50/70]="!discountsDisabled()"
+          [class.cursor-pointer]="!discountsDisabled()"
+        >
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold text-slate-900">{{ copy.allowInvoiceDiscounts }}</div>
+          </div>
+          <div class="relative mt-0.5 inline-flex shrink-0 items-center">
+            <input type="checkbox" class="peer sr-only" [checked]="draft().allowInvoiceDiscounts" [disabled]="discountsDisabled()" (change)="toggle('allowInvoiceDiscounts', $any($event.target).checked)" />
+            <div class="h-5 w-9 rounded-full bg-slate-300 transition-colors peer-checked:bg-teal-700 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-600/30"></div>
+            <div class="pointer-events-none absolute start-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-xs transition-transform peer-checked:translate-x-4 rtl:peer-checked:-translate-x-4"></div>
+          </div>
+        </label>
+
+        <label
+          class="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 transition-colors"
+          [class.opacity-60]="discountsDisabled()"
+          [class.cursor-not-allowed]="discountsDisabled()"
+          [class.hover:bg-slate-50/70]="!discountsDisabled()"
+          [class.cursor-pointer]="!discountsDisabled()"
+        >
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold text-slate-900">{{ copy.maxDiscountLimitEnabled }}</div>
+          </div>
+          <div class="relative mt-0.5 inline-flex shrink-0 items-center">
+            <input type="checkbox" class="peer sr-only" [checked]="draft().maxDiscountLimitEnabled" [disabled]="discountsDisabled()" (change)="toggle('maxDiscountLimitEnabled', $any($event.target).checked)" />
+            <div class="h-5 w-9 rounded-full bg-slate-300 transition-colors peer-checked:bg-teal-700 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-600/30"></div>
+            <div class="pointer-events-none absolute start-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-xs transition-transform peer-checked:translate-x-4 rtl:peer-checked:-translate-x-4"></div>
+          </div>
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2" [class.opacity-60]="discountsDisabled()">
+        <div>
+          <label for="set-disc-type" class="mb-1 block text-xs font-semibold text-slate-700">{{ copy.discountTypeLabel }}</label>
+          <select
+            id="set-disc-type"
+            class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-teal-700 focus:outline-none disabled:bg-slate-100"
+            [disabled]="discountsDisabled()"
+            [value]="draft().discountType"
+            (change)="setDiscountType($any($event.target).value)"
+          >
+            <option value="percentage">{{ copy.discTypePct }}</option>
+            <option value="fixed">{{ copy.discTypeFixed }}</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="set-disc-limit-val" class="mb-1 block text-xs font-semibold text-slate-700">
+            {{ draft().discountType === 'fixed' ? copy.maxDiscLimitFixedLabel : copy.maxDiscLimitPctLabel }}
+          </label>
+          <input
+            id="set-disc-limit-val"
+            type="number"
+            min="0"
+            [attr.max]="draft().discountType === 'fixed' ? null : 100"
+            step="1"
+            class="h-9 w-full rounded-lg border bg-white px-3 font-mono text-xs text-slate-900 focus:border-teal-700 focus:outline-none disabled:bg-slate-100"
+            [class.border-red-500]="errors()['maxDiscountLimitValue']"
+            [class.border-slate-300]="!errors()['maxDiscountLimitValue']"
+            [disabled]="discountsDisabled() || !draft().maxDiscountLimitEnabled"
+            [value]="draft().maxDiscountLimitValue"
+            (input)="setMaxLimit($any($event.target).value)"
+          />
+          @if (errors()['maxDiscountLimitValue']) {
+            <p class="mt-1 text-[11px] font-medium text-red-600">{{ errors()['maxDiscountLimitValue'] }}</p>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[11px] text-slate-600">
+      <span class="mt-0.5 shrink-0 text-teal-700" [innerHTML]="'info' | settingsIcon: 'h-3.5 w-3.5'"></span>
+      <span>{{ copy.futureTransactionsOnlyNote }}</span>
+    </div>
+  </div>
+</form>

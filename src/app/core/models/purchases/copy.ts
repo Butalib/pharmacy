@@ -134,6 +134,7 @@ export const purchasesCopy = {
   errExpiredBatch: 'لا يمكن استلام تشغيلة منتهية الصلاحية.',
   errQtyPositive: 'الكمية يجب أن تكون عدداً صحيحاً موجباً.',
   errCostNonNeg: 'التكلفة لا يمكن أن تكون سالبة.',
+  costRestricted: '—',
   errDiscountInvalid: 'الخصم غير صالح.',
   errTaxInvalid: 'الضريبة لا يمكن أن تكون سالبة.',
   errConfirmedEdit: 'لا يمكن تعديل فاتورة مؤكدة في هذه الشريحة.',

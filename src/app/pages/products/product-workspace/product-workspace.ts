@@ -36,7 +36,11 @@ export class ProductWorkspace implements OnInit {
 
     if (path === 'new') {
       this.mode = 'create';
-      this.products.beginCreate();
+      try {
+        this.products.beginCreate();
+      } catch {
+        this.missing = true;
+      }
       return;
     }
 

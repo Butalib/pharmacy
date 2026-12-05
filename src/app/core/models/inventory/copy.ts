@@ -85,6 +85,8 @@ export const inventoryCopy = {
   batchInitial: 'الكمية الابتدائية',
   batchRemaining: 'المتبقي',
   batchCost: 'تكلفة الشراء',
+  costRestricted: '—',
+  actionDenied: 'دورك الوظيفي الحالي لا يملك صلاحية تنفيذ هذا الإجراء.',
   batchDepleted: 'نفدت',
   batchLowQty: 'كمية منخفضة',
   batchAvailable: 'متاحة',

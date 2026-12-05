@@ -1,0 +1,131 @@
+@if (!isOwner()) {
+  <div class="mx-auto max-w-xl p-8 text-center">
+    <div class="space-y-2 rounded-xl border border-slate-200 bg-white p-8">
+      <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-600">
+        <span [innerHTML]="'lock' | settingsIcon: 'h-5 w-5'"></span>
+      </div>
+      <h2 class="text-base font-bold text-slate-900">{{ copy.accessDeniedTitle }}</h2>
+      <p class="text-xs text-slate-600">{{ copy.ownerOnlyDesc }}</p>
+    </div>
+  </div>
+} @else {
+  <div class="mx-auto w-full max-w-[1600px] flex-1 space-y-5 p-4 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-bold tracking-tight text-slate-900">{{ copy.title }}</h1>
+        <p class="mt-0.5 text-xs text-slate-500">{{ copy.subtitle }}</p>
+      </div>
+      @if (saveMessage) {
+        <p class="rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">{{ saveMessage }}</p>
+      }
+      @if (saveError) {
+        <p class="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700">{{ saveError }}</p>
+      }
+    </div>
+
+    <div class="flex flex-col gap-5 lg:flex-row lg:items-start">
+      <app-settings-sidebar
+        [activeSection]="activeSection()"
+        [dirty]="settings.isDirty()"
+        [lastSaved]="settings.lastSavedLabel()"
+        (sectionPicked)="requestSection($event)"
+      />
+
+      <div class="min-w-0 flex-1">
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          @switch (activeSection()) {
+            @case ('profile') {
+              <app-settings-profile />
+            }
+            @case ('invoice') {
+              <app-settings-invoice />
+            }
+            @case ('printing') {
+              <app-settings-printing />
+            }
+            @case ('barcode') {
+              <app-settings-barcode />
+            }
+            @case ('currency') {
+              <app-settings-currency />
+            }
+            @case ('taxDiscount') {
+              <app-settings-tax-discount />
+            }
+            @case ('inventory') {
+              <app-settings-inventory />
+            }
+          }
+          <app-settings-footer
+            [dirty]="settings.isDirty()"
+            [saving]="settings.isSaving()"
+            (resetRequested)="resetDefaults()"
+            (cancelRequested)="cancelDraft()"
+            (saveRequested)="saveSection()"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+@if (leaveOpen) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+    <div class="w-full max-w-md space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xl">
+      <div class="flex items-start gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-700">
+          <span [innerHTML]="'alertTriangle' | settingsIcon: 'h-5 w-5'"></span>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">{{ copy.unsavedModalTitle }}</h3>
+          <p class="mt-1 text-xs text-slate-600">{{ copy.unsavedModalDesc }}</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button
+          type="button"
+          class="h-9 cursor-pointer rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700"
+          (click)="closeLeaveModal()"
+        >
+          {{ copy.cancel }}
+        </button>
+        <button
+          type="button"
+          class="h-9 cursor-pointer rounded-lg bg-red-600 px-3.5 text-xs font-semibold text-white hover:bg-red-700"
+          (click)="confirmDiscard()"
+        >
+          {{ copy.discardLeave }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (settings.isTestPrintOpen()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+    <div class="w-full max-w-md space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xl">
+      <div class="flex items-start gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700">
+          <span [innerHTML]="'printer' | settingsIcon: 'h-5 w-5'"></span>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">{{ copy.testPrintTitle }}</h3>
+          <p class="mt-1 text-xs text-slate-600">{{ copy.testPrintFooter }}</p>
+        </div>
+      </div>
+      <div class="space-y-1 rounded-lg border border-dashed border-slate-200 bg-slate-50 p-4 text-center text-xs text-slate-600">
+        <div class="font-semibold text-slate-800">{{ copy.testPrintTitle }}</div>
+        <div>{{ copy.paperSizeLabel }}</div>
+      </div>
+      <div class="flex justify-end">
+        <button
+          type="button"
+          class="h-9 cursor-pointer rounded-lg bg-teal-700 px-3.5 text-xs font-semibold text-white hover:bg-teal-800"
+          (click)="closeTestPrint()"
+        >
+          {{ copy.close }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

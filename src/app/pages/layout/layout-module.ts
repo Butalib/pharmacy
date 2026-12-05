@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
+import { ownerGuard } from '../../core/gards/owner.guard';
 import { LayoutIconPipe } from '../../core/pipes/layout-icon.pipe';
 import { Header } from './layout/header/header';
 import { Layout } from './layout/layout';
@@ -53,8 +54,29 @@ const routes: Routes = [
       {
         path: 'employees',
         data: { title: 'إدارة الموظفين' },
+        canActivate: [ownerGuard],
         loadChildren: () =>
           import('../employees/employees-module').then((module) => module.EmployeesModule),
+      },
+      {
+        path: 'reports',
+        data: { title: 'التقارير والتحليلات' },
+        canActivate: [ownerGuard],
+        loadChildren: () =>
+          import('../reports/reports-module').then((module) => module.ReportsModule),
+      },
+      {
+        path: 'settings',
+        data: { title: 'إدارة الإعدادات' },
+        canActivate: [ownerGuard],
+        loadChildren: () =>
+          import('../settings/settings-module').then((module) => module.SettingsModule),
+      },
+      {
+        path: 'access-denied',
+        data: { title: 'صلاحية مطلوبة' },
+        loadChildren: () =>
+          import('../access-denied/access-denied-module').then((module) => module.AccessDeniedModule),
       },
     ],
   },

@@ -33,6 +33,7 @@ import { PurchaseReturn } from '../models/purchases/return';
 import { createSeedPurchaseInvoices } from '../models/purchases/invoice-seed';
 import { createSeedPurchaseReturns } from '../models/purchases/return-seed';
 import { purchasesCopy } from '../models/purchases/copy';
+import { PermissionService } from './permission.service';
 import { PosCalculations } from './pos-calculations.service';
 import { PosService } from './pos.service';
 import { SupplierService } from './supplier.service';
@@ -53,6 +54,7 @@ interface EnrichedInvoice extends PurchaseInvoice {
 @Service()
 export class PurchaseService {
   private readonly calc = inject(PosCalculations);
+  private readonly permissions = inject(PermissionService);
   private readonly pos = inject(PosService);
   private readonly suppliers = inject(SupplierService);
 
@@ -109,6 +111,14 @@ export class PurchaseService {
   });
   readonly kpis = computed(() => this.toKpis());
   readonly returnsList = computed(() => this.returns());
+
+  allInvoices(): readonly PurchaseInvoice[] {
+    return this.invoices();
+  }
+
+  allReturns(): readonly PurchaseReturn[] {
+    return this.returns();
+  }
 
   setSearch(value: string): void {
     this.search.set(value);
@@ -412,6 +422,15 @@ export class PurchaseService {
     return haystack.includes(query);
   }
 
+  canViewCosts(): boolean {
+    return this.permissions.can('canViewPurchaseCosts');
+  }
+
+  private moneyLabel(amount: number): string {
+    if (!this.canViewCosts()) return purchasesCopy.costRestricted;
+    return this.calc.formatEgp(amount);
+  }
+
   private toRows(list: readonly EnrichedInvoice[]): PurchaseRow[] {
     return list.map((item) => ({
       id: item.id,
@@ -422,11 +441,11 @@ export class PurchaseService {
       productsCount: item.productsCount,
       totalQuantity: item.totalQuantity,
       totalAmount: item.totalAmount,
-      totalAmountLabel: this.calc.formatEgp(item.totalAmount),
+      totalAmountLabel: this.moneyLabel(item.totalAmount),
       paidAmount: item.paidAmount,
-      paidAmountLabel: this.calc.formatEgp(item.paidAmount),
+      paidAmountLabel: this.moneyLabel(item.paidAmount),
       outstandingAmount: item.outstandingAmount,
-      outstandingAmountLabel: this.calc.formatEgp(item.outstandingAmount),
+      outstandingAmountLabel: this.moneyLabel(item.outstandingAmount),
       status: item.status,
       paymentStatus: item.paymentStatus,
       returnStatus: item.returnStatus,
@@ -498,14 +517,14 @@ export class PurchaseService {
       totalQuantity: this.totalQuantity(item.items),
       outstandingAmount: outstanding,
       paymentStatus: this.paymentStatus(item),
-      totalAmountLabel: this.calc.formatEgp(item.totalAmount),
-      paidAmountLabel: this.calc.formatEgp(item.paidAmount),
-      outstandingAmountLabel: this.calc.formatEgp(outstanding),
-      subtotalLabel: this.calc.formatEgp(item.subtotal),
-      itemDiscountsLabel: this.calc.formatEgp(item.itemDiscountsTotal),
-      invoiceDiscountLabel: this.calc.formatEgp(item.invoiceDiscount),
-      taxAmountLabel: this.calc.formatEgp(item.taxAmount),
-      shippingCostLabel: this.calc.formatEgp(item.shippingCost),
+      totalAmountLabel: this.moneyLabel(item.totalAmount),
+      paidAmountLabel: this.moneyLabel(item.paidAmount),
+      outstandingAmountLabel: this.moneyLabel(outstanding),
+      subtotalLabel: this.moneyLabel(item.subtotal),
+      itemDiscountsLabel: this.moneyLabel(item.itemDiscountsTotal),
+      invoiceDiscountLabel: this.moneyLabel(item.invoiceDiscount),
+      taxAmountLabel: this.moneyLabel(item.taxAmount),
+      shippingCostLabel: this.moneyLabel(item.shippingCost),
       lineViews: item.items.map((line) => this.toLineView(line, item.taxEnabled)),
     };
   }
@@ -519,10 +538,10 @@ export class PurchaseService {
       batchNumber: line.batchNumber,
       expiryDate: line.expiryDate,
       quantity: line.quantity,
-      unitCostLabel: this.calc.formatEgp(line.unitCost),
-      discountLabel: this.calc.formatEgp(line.discount),
-      taxLabel: taxEnabled ? this.calc.formatEgp(line.tax) : '—',
-      lineTotalLabel: this.calc.formatEgp(line.lineTotal),
+      unitCostLabel: this.moneyLabel(line.unitCost),
+      discountLabel: this.moneyLabel(line.discount),
+      taxLabel: taxEnabled ? this.moneyLabel(line.tax) : '—',
+      lineTotalLabel: this.moneyLabel(line.lineTotal),
     };
   }
 
@@ -558,7 +577,7 @@ export class PurchaseService {
       {
         id: 'all',
         label: purchasesCopy.kpiTotalPurchases,
-        value: this.calc.formatEgp(totalPurchases),
+        value: this.moneyLabel(totalPurchases),
         icon: 'truck',
         iconClass: 'bg-slate-100 text-slate-700',
         valueClass: 'text-slate-900',
@@ -578,7 +597,7 @@ export class PurchaseService {
       {
         id: 'paid',
         label: purchasesCopy.kpiTotalPaid,
-        value: this.calc.formatEgp(totalPaid),
+        value: this.moneyLabel(totalPaid),
         icon: 'checkCircle',
         iconClass: 'bg-emerald-50 text-emerald-700',
         valueClass: 'text-emerald-700',
@@ -588,7 +607,7 @@ export class PurchaseService {
       {
         id: 'unpaid',
         label: purchasesCopy.kpiOutstanding,
-        value: this.calc.formatEgp(outstanding),
+        value: this.moneyLabel(outstanding),
         icon: 'wallet',
         iconClass: outstanding > 0 ? 'bg-rose-50 text-rose-700' : 'bg-slate-100 text-slate-500',
         valueClass: outstanding > 0 ? 'text-rose-700' : 'text-slate-900',
@@ -609,7 +628,7 @@ export class PurchaseService {
       {
         id: 'returns',
         label: purchasesCopy.kpiReturns,
-        value: this.calc.formatEgp(returnsValue),
+        value: this.moneyLabel(returnsValue),
         icon: 'refreshCw',
         iconClass: 'bg-orange-50 text-orange-700',
         valueClass: 'text-orange-700',
@@ -650,7 +669,7 @@ export class PurchaseService {
           barcode: product.barcode || product.internalCode,
           stock: this.calc.physicalStock(product),
           purchasePrice,
-          purchasePriceLabel: this.calc.formatEgp(purchasePrice),
+          purchasePriceLabel: this.moneyLabel(purchasePrice),
         };
       });
   }

@@ -1,0 +1,129 @@
+<form novalidate class="bg-white">
+  <div class="border-b border-slate-200 px-5 py-4">
+    <h2 class="text-sm font-bold text-slate-900">{{ sectionTitle() }}</h2>
+    <p class="mt-0.5 text-xs text-slate-500">{{ copy.currencyIntro }}</p>
+  </div>
+
+  <div class="space-y-5 p-5">
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-700 text-white">
+          <span [innerHTML]="'lock' | settingsIcon: 'h-4 w-4'"></span>
+        </span>
+        <div>
+          <div class="text-xs font-bold text-slate-900">{{ copy.currencyLockedTitle }}</div>
+          <div class="text-[11px] text-slate-600">{{ copy.currencyLockedDesc }}</div>
+        </div>
+      </div>
+
+      <div class="text-end">
+        <div class="text-[11px] text-slate-500">{{ copy.currencySampleLabel }}</div>
+        <div class="font-mono text-base font-bold text-teal-800 tabular-nums">
+          {{ formatSample(12450.5) }} · {{ formatSample(48.755) }}
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div>
+        <label for="set-curr-sym-en" class="mb-1 block text-xs font-semibold text-slate-700">{{ copy.currencySymEnLabel }}</label>
+        <input
+          id="set-curr-sym-en"
+          type="text"
+          class="h-9 w-full rounded-lg border bg-white px-3 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+          [class.border-red-500]="errors()['currencySymbolEn']"
+          [class.border-slate-300]="!errors()['currencySymbolEn']"
+          [value]="draft().currencySymbolEn"
+          (input)="patch('currencySymbolEn', $any($event.target).value)"
+        />
+        @if (errors()['currencySymbolEn']) {
+          <p class="mt-1 text-[11px] font-medium text-red-600">{{ errors()['currencySymbolEn'] }}</p>
+        }
+      </div>
+
+      <div>
+        <label for="set-curr-sym-ar" class="mb-1 block text-xs font-semibold text-slate-700">{{ copy.currencySymArLabel }}</label>
+        <input
+          id="set-curr-sym-ar"
+          type="text"
+          dir="rtl"
+          class="h-9 w-full rounded-lg border bg-white px-3 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+          [class.border-red-500]="errors()['currencySymbolAr']"
+          [class.border-slate-300]="!errors()['currencySymbolAr']"
+          [value]="draft().currencySymbolAr"
+          (input)="patch('currencySymbolAr', $any($event.target).value)"
+        />
+        @if (errors()['currencySymbolAr']) {
+          <p class="mt-1 text-[11px] font-medium text-red-600">{{ errors()['currencySymbolAr'] }}</p>
+        }
+      </div>
+
+      <div>
+        <label for="set-curr-pos-en" class="mb-1 block text-xs font-semibold text-slate-700">{{ copy.currencyPosEnLabel }}</label>
+        <select
+          id="set-curr-pos-en"
+          class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+          [value]="draft().symbolPositionEn"
+          (change)="setSymbolPosition('symbolPositionEn', $any($event.target).value)"
+        >
+          <option value="before">{{ copy.posBefore }}</option>
+          <option value="after">{{ copy.posAfter }}</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="set-curr-pos-ar" class="mb-1 block text-xs font-semibold text-slate-700">{{ copy.currencyPosArLabel }}</label>
+        <select
+          id="set-curr-pos-ar"
+          class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+          [value]="draft().symbolPositionAr"
+          (change)="setSymbolPosition('symbolPositionAr', $any($event.target).value)"
+        >
+          <option value="before">{{ copy.posBefore }}</option>
+          <option value="after">{{ copy.posAfter }}</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="set-curr-precision" class="mb-1 block text-xs font-semibold text-slate-700">{{ copy.decimalPrecisionLabel }}</label>
+        <select
+          id="set-curr-precision"
+          class="h-9 w-full rounded-lg border bg-white px-3 font-mono text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+          [class.border-red-500]="errors()['decimalPrecision']"
+          [class.border-slate-300]="!errors()['decimalPrecision']"
+          [value]="draft().decimalPrecision"
+          (change)="setPrecision($any($event.target).value)"
+        >
+          <option value="0">0 ({{ copy.decimalsLabel }})</option>
+          <option value="2">2 ({{ copy.decimalsLabel }})</option>
+          <option value="3">3 ({{ copy.decimalsLabel }})</option>
+        </select>
+        @if (errors()['decimalPrecision']) {
+          <p class="mt-1 text-[11px] font-medium text-red-600">{{ errors()['decimalPrecision'] }}</p>
+        }
+      </div>
+
+      <div class="flex items-end">
+        <div class="w-full">
+          <label
+            class="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 transition-colors hover:bg-slate-50/70 cursor-pointer"
+          >
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-semibold text-slate-900">{{ copy.thousandsGroupingLabel }}</div>
+            </div>
+            <div class="relative mt-0.5 inline-flex shrink-0 items-center">
+              <input
+                type="checkbox"
+                class="peer sr-only"
+                [checked]="draft().useThousandsSeparator"
+                (change)="toggleThousands($any($event.target).checked)"
+              />
+              <div class="h-5 w-9 rounded-full bg-slate-300 transition-colors peer-checked:bg-teal-700 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-600/30"></div>
+              <div class="pointer-events-none absolute start-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-xs transition-transform peer-checked:translate-x-4 rtl:peer-checked:-translate-x-4"></div>
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

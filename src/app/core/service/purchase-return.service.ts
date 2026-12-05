@@ -8,6 +8,7 @@ import {
 } from '../models/purchases/return';
 import { createSeedPurchaseReturns } from '../models/purchases/return-seed';
 import { purchasesCopy } from '../models/purchases/copy';
+import { PermissionService } from './permission.service';
 import { PosCalculations } from './pos-calculations.service';
 import { SupplierService } from './supplier.service';
 
@@ -16,6 +17,7 @@ const PAGE_SIZE = 8;
 @Service()
 export class PurchaseReturnService {
   private readonly calc = inject(PosCalculations);
+  private readonly permissions = inject(PermissionService);
   private readonly suppliers = inject(SupplierService);
 
   private readonly returns = signal<PurchaseReturn[]>(createSeedPurchaseReturns());
@@ -130,10 +132,15 @@ export class PurchaseReturnService {
       productsCount: new Set(item.items.map((line) => line.productId)).size,
       returnQty: item.items.reduce((sum, line) => sum + line.returnQty, 0),
       totalAmount: item.totalAmount,
-      totalAmountLabel: this.calc.formatEgp(item.totalAmount),
+      totalAmountLabel: this.moneyLabel(item.totalAmount),
       reason: item.reasonAr || item.reason,
       status: item.status,
     }));
+  }
+
+  private moneyLabel(amount: number): string {
+    if (!this.permissions.can('canViewPurchaseCosts')) return purchasesCopy.costRestricted;
+    return this.calc.formatEgp(amount);
   }
 
   private toKpis(): PurchaseReturnKpiCard[] {
@@ -155,7 +162,7 @@ export class PurchaseReturnService {
       {
         id: 'value',
         label: purchasesCopy.retKpiValue,
-        value: this.calc.formatEgp(value),
+        value: this.moneyLabel(value),
         icon: 'wallet',
         iconClass: 'bg-orange-50 text-orange-700',
         valueClass: 'text-orange-700',

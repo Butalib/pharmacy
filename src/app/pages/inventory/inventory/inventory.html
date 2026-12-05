@@ -122,6 +122,7 @@
       [summary]="inventory.batchSummary()"
       [rows]="inventory.batchRows()"
       [status]="inventory.batchFilter()"
+      [showCosts]="inventory.canViewCosts()"
       (productChange)="selectBatchProduct($event)"
       (statusChange)="setBatchStatus($event)"
     />

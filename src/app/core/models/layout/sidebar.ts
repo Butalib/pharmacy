@@ -3,6 +3,7 @@ export interface SidebarLink {
   label: string;
   path: string;
   icon: string;
+  ownerOnly?: boolean;
 }
 
 export interface SidebarGroup {
@@ -31,9 +32,21 @@ export const sidebarGroups: readonly SidebarGroup[] = [
   {
     label: 'الإدارة والتقارير',
     links: [
-      { id: 'employees', label: 'الموظفون', path: '/employees', icon: 'icons/users.svg' },
-      { id: 'reports', label: 'التقارير', path: '', icon: 'icons/chart.svg' },
-      { id: 'settings', label: 'الإعدادات', path: '', icon: 'icons/settings.svg' },
+      {
+        id: 'employees',
+        label: 'الموظفون',
+        path: '/employees',
+        icon: 'icons/users.svg',
+        ownerOnly: true,
+      },
+      { id: 'reports', label: 'التقارير', path: '/reports', icon: 'icons/chart.svg', ownerOnly: true },
+      {
+        id: 'settings',
+        label: 'الإعدادات',
+        path: '/settings',
+        icon: 'icons/settings.svg',
+        ownerOnly: true,
+      },
     ],
   },
 ];

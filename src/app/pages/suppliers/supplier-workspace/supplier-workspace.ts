@@ -37,7 +37,11 @@ export class SupplierWorkspace implements OnInit {
 
     if (path === 'new') {
       this.mode = 'create';
-      this.suppliers.beginCreate();
+      try {
+        this.suppliers.beginCreate();
+      } catch {
+        this.missing = true;
+      }
       return;
     }
 

@@ -26,6 +26,7 @@ import { InventoryCard, ShortageRow } from '../models/inventory/overview';
 import { InventoryProductDetail, InventoryProductRow } from '../models/inventory/product-row';
 import { PharmacyProduct, ProductBatch, StockState } from '../models/pos/product';
 import { InventoryOpsService } from './inventory-ops.service';
+import { PermissionService } from './permission.service';
 import { PosCalculations } from './pos-calculations.service';
 import { PosService } from './pos.service';
 
@@ -33,6 +34,7 @@ import { PosService } from './pos.service';
 export class InventoryService {
   private readonly pos = inject(PosService);
   private readonly calc = inject(PosCalculations);
+  private readonly permissions = inject(PermissionService);
   readonly ops = inject(InventoryOpsService);
   private readonly tab = signal<InventoryTab>('overview');
   private readonly filters = signal<InventoryFilters>(emptyInventoryFilters);
@@ -482,6 +484,10 @@ export class InventoryService {
     return status === filter;
   }
 
+  canViewCosts(): boolean {
+    return this.permissions.can('canViewCosts');
+  }
+
   private toBatchRow(batch: ProductBatch, low: number, warn: number): InventoryBatchRow {
     const status = this.calc.batchStatus(batch, low, warn);
     const meta = this.batchStatusMeta(status);
@@ -493,7 +499,9 @@ export class InventoryService {
       expiryDate: batch.expiryDate,
       initialQty: batch.initialQty ?? batch.availableQty,
       availableQty: batch.availableQty,
-      costLabel: this.calc.formatEgp(batch.purchaseCost ?? 0),
+      costLabel: this.canViewCosts()
+        ? this.calc.formatEgp(batch.purchaseCost ?? 0)
+        : inventoryCopy.costRestricted,
       statusLabel: meta.label,
       statusTone: meta.tone,
       rowTone: status === 'expired' ? 'bg-red-50/40' : status === 'depleted' ? 'bg-slate-50/70 text-slate-500' : '',

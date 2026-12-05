@@ -1,0 +1,157 @@
+<form novalidate class="bg-white">
+  <div class="border-b border-slate-200 px-5 py-4">
+    <h2 class="text-sm font-bold text-slate-900">{{ sectionTitle() }}</h2>
+    <p class="mt-0.5 text-xs text-slate-500">{{ copy.printingIntro }}</p>
+  </div>
+
+  <div class="space-y-5 p-5">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="sm:col-span-2">
+        <label for="set-printer-select" class="mb-1 block text-xs font-semibold text-slate-700">{{ copy.defaultPrinterLabel }}</label>
+        <select
+          id="set-printer-select"
+          class="h-9 w-full rounded-lg border bg-white px-3 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+          [class.border-red-500]="errors()['defaultPrinterId']"
+          [class.border-slate-300]="!errors()['defaultPrinterId']"
+          [value]="draft().defaultPrinterId"
+          (change)="setPrinter($any($event.target).value)"
+        >
+          @for (printer of settings.printers; track printer.id) {
+            <option [value]="printer.id">{{ printer.nameAr }}</option>
+          }
+        </select>
+        @if (errors()['defaultPrinterId']) {
+          <p class="mt-1 text-[11px] font-medium text-red-600">{{ errors()['defaultPrinterId'] }}</p>
+        }
+        @if (selectedPrinter()) {
+          <div
+            class="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium"
+            [class.text-red-700]="selectedPrinter()!.status === 'unavailable'"
+            [class.text-emerald-700]="selectedPrinter()!.status !== 'unavailable'"
+          >
+            <span
+              [innerHTML]="
+                (selectedPrinter()!.status === 'unavailable' ? 'alertTriangle' : 'checkCircle') | settingsIcon: 'h-3.5 w-3.5'
+              "
+            ></span>
+            <span>{{ printerHint() }}</span>
+          </div>
+        }
+      </div>
+
+      <div>
+        <label for="set-paper-size" class="mb-1 block text-xs font-semibold text-slate-700">{{ copy.paperSizeLabel }}</label>
+        <select
+          id="set-paper-size"
+          class="h-9 w-full rounded-lg border bg-white px-3 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+          [class.border-red-500]="errors()['paperSize']"
+          [class.border-slate-300]="!errors()['paperSize']"
+          [value]="draft().paperSize"
+          (change)="setPaperSize($any($event.target).value)"
+        >
+          <option value="thermal_80mm">{{ copy.paper80mm }}</option>
+          <option value="thermal_58mm">{{ copy.paper58mm }}</option>
+          <option value="a4">{{ copy.paperA4 }}</option>
+        </select>
+        @if (errors()['paperSize']) {
+          <p class="mt-1 text-[11px] font-medium text-red-600">{{ errors()['paperSize'] }}</p>
+        }
+      </div>
+
+      <div>
+        <label for="set-orientation" class="mb-1 block text-xs font-semibold text-slate-700">{{ copy.orientationLabel }}</label>
+        <select
+          id="set-orientation"
+          class="h-9 w-full rounded-lg border bg-white px-3 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+          [class.border-red-500]="errors()['orientation']"
+          [class.border-slate-300]="!errors()['orientation']"
+          [value]="draft().orientation"
+          (change)="setOrientation($any($event.target).value)"
+        >
+          <option value="portrait">{{ copy.orientPortrait }}</option>
+          <option value="landscape" [disabled]="!isA4Paper()">{{ copy.orientLandscape }}</option>
+        </select>
+        @if (errors()['orientation']) {
+          <p class="mt-1 text-[11px] font-medium text-red-600">{{ errors()['orientation'] }}</p>
+        }
+        @if (!isA4Paper()) {
+          <p class="mt-1 text-[11px] text-slate-500">{{ copy.landscapeA4OnlyNote }}</p>
+        }
+      </div>
+
+      <div class="sm:col-span-2">
+        <label for="set-print-behavior" class="mb-1 block text-xs font-semibold text-slate-700">{{ copy.printBehaviorLabel }}</label>
+        <select
+          id="set-print-behavior"
+          class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+          [value]="draft().defaultBehavior"
+          (change)="setBehavior($any($event.target).value)"
+        >
+          <option value="preview_then_print">{{ copy.printBehaviorPreview }}</option>
+          <option value="direct_system_dialog">{{ copy.printBehaviorDirect }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+      <label class="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 transition-colors hover:bg-slate-50/70 cursor-pointer">
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-semibold text-slate-900">{{ copy.enablePrintPreview }}</div>
+          <div class="mt-0.5 text-[11px] leading-snug text-slate-500">{{ copy.enablePrintPreviewHint }}</div>
+        </div>
+        <div class="relative mt-0.5 inline-flex shrink-0 items-center">
+          <input type="checkbox" class="peer sr-only" [checked]="draft().enablePrintPreview" (change)="toggle('enablePrintPreview', $any($event.target).checked)" />
+          <div class="h-5 w-9 rounded-full bg-slate-300 transition-colors peer-checked:bg-teal-700 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-600/30"></div>
+          <div class="pointer-events-none absolute start-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-xs transition-transform peer-checked:translate-x-4 rtl:peer-checked:-translate-x-4"></div>
+        </div>
+      </label>
+
+      <label class="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 transition-colors hover:bg-slate-50/70 cursor-pointer">
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-semibold text-slate-900">{{ copy.allowManualPrint }}</div>
+          <div class="mt-0.5 text-[11px] leading-snug text-slate-500">{{ copy.allowManualPrintHint }}</div>
+        </div>
+        <div class="relative mt-0.5 inline-flex shrink-0 items-center">
+          <input type="checkbox" class="peer sr-only" [checked]="draft().allowManualPrintFromDetails" (change)="toggle('allowManualPrintFromDetails', $any($event.target).checked)" />
+          <div class="h-5 w-9 rounded-full bg-slate-300 transition-colors peer-checked:bg-teal-700 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-600/30"></div>
+          <div class="pointer-events-none absolute start-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-xs transition-transform peer-checked:translate-x-4 rtl:peer-checked:-translate-x-4"></div>
+        </div>
+      </label>
+
+      <label class="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 transition-colors hover:bg-slate-50/70 cursor-pointer">
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-semibold text-slate-900">{{ copy.autoPrintSale }}</div>
+          <div class="mt-0.5 text-[11px] leading-snug text-slate-500">{{ copy.autoPrintSaleHint }}</div>
+        </div>
+        <div class="relative mt-0.5 inline-flex shrink-0 items-center">
+          <input type="checkbox" class="peer sr-only" [checked]="draft().autoPrintAfterSale" (change)="toggle('autoPrintAfterSale', $any($event.target).checked)" />
+          <div class="h-5 w-9 rounded-full bg-slate-300 transition-colors peer-checked:bg-teal-700 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-600/30"></div>
+          <div class="pointer-events-none absolute start-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-xs transition-transform peer-checked:translate-x-4 rtl:peer-checked:-translate-x-4"></div>
+        </div>
+      </label>
+
+      <label class="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 transition-colors hover:bg-slate-50/70 cursor-pointer">
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-semibold text-slate-900">{{ copy.autoPrintPurchase }}</div>
+          <div class="mt-0.5 text-[11px] leading-snug text-slate-500">{{ copy.autoPrintPurchaseHint }}</div>
+        </div>
+        <div class="relative mt-0.5 inline-flex shrink-0 items-center">
+          <input type="checkbox" class="peer sr-only" [checked]="draft().autoPrintAfterPurchase" (change)="toggle('autoPrintAfterPurchase', $any($event.target).checked)" />
+          <div class="h-5 w-9 rounded-full bg-slate-300 transition-colors peer-checked:bg-teal-700 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-600/30"></div>
+          <div class="pointer-events-none absolute start-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-xs transition-transform peer-checked:translate-x-4 rtl:peer-checked:-translate-x-4"></div>
+        </div>
+      </label>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+      <button
+        type="button"
+        class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-teal-800 hover:bg-teal-50 transition-colors cursor-pointer"
+        (click)="openTestPrint()"
+      >
+        <span [innerHTML]="'printer' | settingsIcon: 'h-3.5 w-3.5'"></span>
+        <span>{{ copy.testPrintBtn }}</span>
+      </button>
+    </div>
+  </div>
+</form>

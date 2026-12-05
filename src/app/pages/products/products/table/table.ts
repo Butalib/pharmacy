@@ -15,6 +15,9 @@ export class ProductsTable {
   readonly sortKey = input.required<ProductSortKey>();
   readonly sortAsc = input(true);
   readonly hasFilters = input(false);
+  readonly canCreate = input(false);
+  readonly canEdit = input(false);
+  readonly showPurchasePrice = input(false);
   readonly sorted = output<ProductSortKey>();
   readonly details = output<string>();
   readonly edited = output<string>();

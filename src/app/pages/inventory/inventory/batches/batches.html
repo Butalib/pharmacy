@@ -73,7 +73,9 @@
               <th class="px-4 py-3 text-start">{{ copy.batchExpiry }}</th>
               <th class="px-4 py-3 text-end">{{ copy.batchInitial }}</th>
               <th class="px-4 py-3 text-end">{{ copy.batchRemaining }}</th>
-              <th class="px-4 py-3 text-end">{{ copy.batchCost }}</th>
+              @if (showCosts()) {
+                <th class="px-4 py-3 text-end">{{ copy.batchCost }}</th>
+              }
               <th class="px-4 py-3 text-start">{{ copy.colStatus }}</th>
             </tr>
           </thead>
@@ -86,7 +88,9 @@
                 <td class="px-4 py-3 font-mono font-semibold tabular-nums" [class]="row.expiryTone">{{ row.expiryDate }}</td>
                 <td class="px-4 py-3 text-end font-mono tabular-nums text-slate-600">{{ row.initialQty }}</td>
                 <td class="px-4 py-3 text-end font-mono font-bold tabular-nums text-slate-900">{{ row.availableQty }}</td>
-                <td class="px-4 py-3 text-end font-mono tabular-nums">{{ row.costLabel }}</td>
+                @if (showCosts()) {
+                  <td class="px-4 py-3 text-end font-mono tabular-nums">{{ row.costLabel }}</td>
+                }
                 <td class="px-4 py-3"><span [class]="row.statusTone">{{ row.statusLabel }}</span></td>
               </tr>
             }

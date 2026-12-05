@@ -76,6 +76,7 @@ export const employeesCopy = {
   errPasswordMismatch: 'تأكيد كلمة المرور غير مطابق.',
   errWeakPassword: 'كلمة المرور لا تستوفي متطلبات الأمان.',
   errOwnerProtected: 'لا يمكن تعديل أو تعطيل حساب المالك الرئيسي من هنا.',
+  errOwnerOnly: 'غير مصرح: مالك الصيدلية فقط يمكنه إدارة الحسابات.',
   notFound: 'حساب الموظف غير موجود.',
   profilePersonal: 'البيانات الشخصية',
   profileAccount: 'بيانات الحساب والنشاط',

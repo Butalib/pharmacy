@@ -61,6 +61,10 @@ export class AuthService {
     return this.person(session);
   }
 
+  isOwner(): boolean {
+    return this.signedInPerson()?.owner === true;
+  }
+
   async sessionIsOpen(): Promise<boolean> {
     const session = this.readSession();
     if (!this.isLive(session)) return false;

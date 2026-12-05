@@ -1,0 +1,128 @@
+@if (selected(); as row) {
+  <div class="space-y-4">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-slate-500">
+      <button type="button" class="cursor-pointer font-semibold text-teal-800 hover:underline" (click)="clear()">{{ copy.tabSuppliers }}</button>
+      <span aria-hidden="true">/</span>
+      <span class="font-semibold text-slate-900">{{ row.nameAr || row.name }} · <span class="font-mono">{{ row.code }}</span></span>
+    </nav>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <app-reports-kpi [label]="copy.supOpeningBalance" [value]="money(row.statement.openingBalance)" />
+      <app-reports-kpi [label]="copy.supPeriodPurchases" [value]="money(row.statement.periodPurchases)" />
+      <app-reports-kpi [label]="copy.supPeriodReturns" [value]="money(row.statement.periodReturns)" valueTone="text-amber-700" />
+      <app-reports-kpi [label]="copy.supPeriodPayments" [value]="money(row.statement.periodPayments)" valueTone="text-emerald-700" />
+      <app-reports-kpi [label]="copy.supClosingBalance" [value]="money(row.statement.closingBalance)" [valueTone]="row.statement.closingBalance > 0 ? 'text-red-700' : 'text-emerald-700'" />
+    </div>
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3">
+        <h3 class="text-xs font-bold text-slate-900">{{ copy.supplierTxHistoryTitle }} ({{ row.statement.rows.length }})</h3>
+        <span class="font-mono text-[11px] text-slate-500 tabular-nums">{{ range().from }} — {{ range().to }}</span>
+      </div>
+      @if (row.statement.rows.length === 0) {
+        <div class="p-8 text-center text-xs text-slate-500">{{ copy.noDataForPeriod }}</div>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-start text-xs">
+            <thead class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600">
+              <tr>
+                <th class="px-4 py-2.5 text-start">{{ copy.supColDateTime }}</th>
+                <th class="px-4 py-2.5 text-start">{{ copy.supColRefNo }}</th>
+                <th class="px-4 py-2.5 text-start">{{ copy.supColTxType }}</th>
+                <th class="px-4 py-2.5 text-start">{{ copy.supColDescription }}</th>
+                <th class="px-4 py-2.5 text-end">{{ copy.supColAdded }}</th>
+                <th class="px-4 py-2.5 text-end">{{ copy.supColSettled }}</th>
+                <th class="px-4 py-2.5 text-end">{{ copy.supColBalanceAfter }}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @for (ev of row.statement.rows; track ev.referenceNumber + ev.createdAt + ev.txType) {
+                <tr class="hover:bg-slate-50/70">
+                  <td class="px-4 py-2.5 font-mono text-slate-600 tabular-nums">{{ when(ev.createdAt) }}</td>
+                  <td class="px-4 py-2.5 font-mono font-semibold text-slate-900">{{ ev.referenceNumber }}</td>
+                  <td class="px-4 py-2.5 font-semibold text-slate-700">{{ typeLabel(ev.txType) }}</td>
+                  <td class="px-4 py-2.5 text-slate-600">{{ ev.descriptionAr || ev.description }}</td>
+                  <td class="px-4 py-2.5 text-end font-mono tabular-nums">{{ ev.amountAdded > 0 ? money(ev.amountAdded) : '—' }}</td>
+                  <td class="px-4 py-2.5 text-end font-mono text-emerald-700 tabular-nums">{{ ev.amountSettled > 0 ? money(ev.amountSettled) : '—' }}</td>
+                  <td class="px-4 py-2.5 text-end font-mono font-bold tabular-nums">{{ money(ev.balanceAfter) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+} @else {
+  <div class="space-y-5">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <app-reports-kpi [label]="copy.supCardTotalSuppliers" [value]="'' + data().kpis.totalSuppliers" />
+      <app-reports-kpi [label]="copy.outstandingPayables" [value]="money(data().kpis.totalOutstandingPayables)" [valueTone]="data().kpis.totalOutstandingPayables > 0 ? 'text-amber-700' : 'text-emerald-700'" />
+      <app-reports-kpi [label]="copy.supplierPayments" [value]="money(data().kpis.totalPeriodPayments)" valueTone="text-emerald-700" />
+      <app-reports-kpi [label]="copy.purCardReturns" [value]="money(data().kpis.totalPeriodReturns)" />
+      <app-reports-kpi [label]="copy.supCardWithOutstanding" [value]="'' + data().kpis.withOutstandingCount" />
+      <app-reports-kpi [label]="copy.suppliersWithCredit" [value]="'' + data().kpis.withCreditCount" />
+    </div>
+    <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <div class="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+        <h3 class="text-xs font-bold text-slate-900">{{ copy.chartOutstandingBySup }}</h3>
+        <app-reports-chart kind="hbar" [rows]="outBars()" [emptyLabel]="copy.allSuppliersSettled" [formatValue]="money" color="#d97706" />
+      </div>
+      <div class="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+        <h3 class="text-xs font-bold text-slate-900">{{ copy.chartSupPaymentsTrend }}</h3>
+        <app-reports-chart kind="line" [data]="data().charts.paymentsTrend" [series]="[{ key: 'amount', label: copy.supplierPayments, color: '#059669' }]" [emptyLabel]="copy.noDataForPeriod" [formatValue]="money" />
+      </div>
+      <div class="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+        <h3 class="text-xs font-bold text-slate-900">{{ copy.chartSpendingBySup }}</h3>
+        <app-reports-chart kind="donut" [slices]="spendSlices()" [centerLabel]="copy.supPeriodPurchases" [centerValue]="money(spendTotal())" [emptyLabel]="copy.noDataForPeriod" [formatValue]="money" />
+      </div>
+      <div class="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+        <h3 class="text-xs font-bold text-slate-900">{{ copy.chartSupStatusDist }}</h3>
+        <app-reports-chart kind="donut" [slices]="statusSlices()" [centerLabel]="copy.supCardTotalSuppliers" [centerValue]="'' + data().kpis.totalSuppliers" [emptyLabel]="copy.noDataForPeriod" [formatValue]="count" />
+      </div>
+    </div>
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div class="border-b border-slate-200 bg-slate-50 px-4 py-3 text-xs font-bold text-slate-900">{{ copy.supplierFinancialTableTitle }} ({{ data().rows.length }})</div>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-start text-xs">
+          <thead class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600">
+            <tr>
+              <th class="px-4 py-2.5 text-start">{{ copy.supColName }}</th>
+              <th class="px-4 py-2.5 text-start">{{ copy.supColCode }}</th>
+              <th class="px-4 py-2.5 text-end">{{ copy.supOpeningBalance }}</th>
+              <th class="px-4 py-2.5 text-end">{{ copy.supPeriodPurchases }}</th>
+              <th class="px-4 py-2.5 text-end">{{ copy.supPeriodReturns }}</th>
+              <th class="px-4 py-2.5 text-end">{{ copy.supPeriodPayments }}</th>
+              <th class="px-4 py-2.5 text-end">{{ copy.supColOutstanding }}</th>
+              <th class="px-4 py-2.5 text-end">{{ copy.colAction }}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (row of paged().items; track row.supplierId) {
+              <tr class="hover:bg-slate-50/70">
+                <td class="px-4 py-2.5 font-semibold text-slate-900">{{ row.nameAr || row.name }}</td>
+                <td class="px-4 py-2.5 font-mono text-slate-600">{{ row.code }}</td>
+                <td class="px-4 py-2.5 text-end font-mono tabular-nums">{{ money(row.openingBalance) }}</td>
+                <td class="px-4 py-2.5 text-end font-mono tabular-nums">{{ money(row.periodPurchases) }}</td>
+                <td class="px-4 py-2.5 text-end font-mono text-amber-700 tabular-nums">{{ money(row.periodReturns) }}</td>
+                <td class="px-4 py-2.5 text-end font-mono text-emerald-700 tabular-nums">{{ money(row.periodPayments) }}</td>
+                <td class="px-4 py-2.5 text-end font-mono font-bold tabular-nums" [class.text-red-700]="row.currentOutstanding > 0" [class.text-emerald-700]="row.currentOutstanding <= 0">{{ money(row.currentOutstanding) }}</td>
+                <td class="px-4 py-2.5 text-end">
+                  <button type="button" class="cursor-pointer font-semibold text-teal-700 hover:underline" (click)="open(row.supplierId)">{{ copy.analyzeAccountBtn }}</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (paged().total > 8) {
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-600">
+          <div class="font-mono tabular-nums">{{ copy.showingRange }} {{ paged().startIdx }}–{{ paged().endIdx }} {{ copy.ofTotal }} {{ paged().total }}</div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" class="h-7 cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 font-semibold disabled:opacity-40" [disabled]="paged().page <= 1" (click)="setPage(paged().page - 1)">{{ copy.prev }}</button>
+            <span class="px-2 font-mono font-semibold tabular-nums">{{ paged().page }} / {{ paged().totalPages }}</span>
+            <button type="button" class="h-7 cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 font-semibold disabled:opacity-40" [disabled]="paged().page >= paged().totalPages" (click)="setPage(paged().page + 1)">{{ copy.next }}</button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}

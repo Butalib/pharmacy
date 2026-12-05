@@ -18,6 +18,7 @@ export class InventoryBatches {
   readonly summary = input<InventoryBatchSummary | null>(null);
   readonly rows = input.required<readonly InventoryBatchRow[]>();
   readonly status = input<BatchStatusFilter>('all');
+  readonly showCosts = input(true);
   readonly productChange = output<string>();
   readonly statusChange = output<BatchStatusFilter>();
 
